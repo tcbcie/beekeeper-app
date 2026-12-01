@@ -77,7 +77,7 @@ A BeeBreed-style composite identifier: `Country-Breeder-QueenNumber-Year`, e.g. 
 **Breeder/reference queens** (`queen_role !== 'production'`) are breeding stock, often an
 external line, so their code is built from `origin_breeder_code` with the country omitted
 (`UG-UGMul1.8-2025`), or number-only when no origin is set — never the owner's `IE-RZ`. See
-[breeder-reference-queens-plan.md](../feature/breeder-reference-queens-plan.md).
+[breeder-reference-queens-plan.md](breeder-reference-queens-plan.md).
 
 Surfaced on: the queen **detail page** (chip beside the number), the queens **list** (under
 the queen number), and printed **queen labels** (`queenToLabelDatum(queen, breederContext)` →
@@ -116,7 +116,7 @@ Selecting one and saving calls the **`ensure_reared_queen_record(p_graft_id)`** 
 queen — deriving her number, marking colour, subspecies, birth date, and **her own mother** (the cell
 breeder: `batch_grafts.breeder_queen_id` ?? `rearing_batches.mother_queen_id`) from the graft — and
 links the daughter's `mother_id` to it, restoring full ancestor traversal. See
-[queen-lineage-reared-mother-plan.md](../feature/queen-lineage-reared-mother-plan.md). The RPC is
+[queen-lineage-reared-mother-plan.md](queen-lineage-reared-mother-plan.md). The RPC is
 `SECURITY DEFINER`, self-scoped via `auth.uid()`, and exists **only in Supabase** (MCP migration,
 no SQL file).
 

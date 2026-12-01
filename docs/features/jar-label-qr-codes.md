@@ -12,7 +12,7 @@ A printed QR cannot name a batch that does not exist yet. So it names something 
 Printed label (thousands)  →  Jar Label code (permanent)  →  Batch (re-pointed each bottling)
 ```
 
-This is the same indirection the app already uses for hives: a [QR Tag](../feature/qr-tags.md) is a permanent badge code reassigned to whichever hive it is stuck to.
+This is the same indirection the app already uses for hives: a [QR Tag](qr-tags.md) is a permanent badge code reassigned to whichever hive it is stuck to.
 
 ## Scale
 
@@ -301,7 +301,7 @@ The column carries a `CHECK` listing all three values so the other two can be sw
 
 - [honey-traceability.md](./honey-traceability.md) — batches, bulk honey, and the per-batch trace page
 - [print-labels.md](./print-labels.md) — thermal printing for bulk-container and queen labels
-- [qr-tags.md](../feature/qr-tags.md) — the same permanent-code indirection, for hives
+- [qr-tags.md](qr-tags.md) — the same permanent-code indirection, for hives
 
 ## Changelog
 

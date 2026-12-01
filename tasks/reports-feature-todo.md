@@ -31,7 +31,7 @@
 - [x] Create `src/types/reports.ts`
 
 ### Phase 7: Documentation
-- [x] Create `docs/feature/reports.md`
+- [x] Create `docs/features/reports.md`
 
 ### Phase 8: Additional Updates (Post-Implementation)
 - [x] Add batch_number field to VarroaTreatmentForm.tsx
@@ -65,7 +65,7 @@
 - `src/components/reports/ApiaryOverview.tsx` - Apiary snapshot
 - `src/components/reports/HarvestReport.tsx` - Harvest production report
 - `src/components/reports/index.ts` - Barrel exports
-- `docs/feature/reports.md` - Feature documentation
+- `docs/features/reports.md` - Feature documentation
 
 **Modified Files:**
 - `src/types/records.ts` - Added `batch_number` to VarroaTreatment interface

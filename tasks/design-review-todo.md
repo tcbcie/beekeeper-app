@@ -49,6 +49,6 @@ All 4 phases of the frontend design review implementation are complete:
 
 **Phase 4 (Chart Styling):** Both `ScaleHistoryChart` and `WolfHistoryChart` now read `--viz-warning` and `--viz-info` CSS variables instead of hardcoded RGB values. Added `font: { family: 'inherit' }` for DM Sans inheritance.
 
-**Total:** 3 new files, 24 modified files. See `docs/feature/frontend-design-review-implementation.md` for full details.
+**Total:** 3 new files, 24 modified files. See `docs/features/frontend-design-review-implementation.md` for full details.
 
 **Note:** Many files across the codebase still use native `confirm()` — these were outside the scope of this plan but can be migrated to `useConfirm()` incrementally.

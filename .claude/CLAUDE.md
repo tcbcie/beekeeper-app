@@ -40,7 +40,7 @@ Finally, add a review section to the todo.html file with a summary of the change
 DO NOT BE LAZY. NEVER BE LAZY. IF THERE IS A BUG FIND THE ROOT CAUSE AND FIX IT. NO TEMPORARY FIXES. YOU ARE A SENIOR DEVELOPER. NEVER BE LAZY
 
 MAKE ALL FIXES AND CODE CHANGES AS SIMPLE AS HUMANLY POSSIBLE. THEY SHOULD ONLY IMPACT NECESSARY CODE RELEVANT TO THE TASK AND NOTHING ELSE. IT SHOULD IMPACT AS LITTLE CODE AS POSSIBLE. YOUR GOAL IS TO NOT INTRODUCE ANY BUGS. IT'S ALL ABOUT SIMPLICITY
-When in planning mode and asked to implement a new feature, create a plan in the docs/feature folder with a unique name for future reference.
+When in planning mode and asked to implement a new feature, create a plan in the docs/features folder with a unique name for future reference.
 
 DO NOT TEST the BUILD yourself but rather prompt the user to test it as this is taking to much time.
 

@@ -10,7 +10,7 @@
 - [x] 6. Update HiveQRCode component to use tag codes
 - [x] 7. Update hive detail page to fetch assigned tag
 - [x] 8. Add QR Tags to sidebar and mobile drawer navigation
-- [x] 9. Create feature documentation (`docs/feature/qr-tags.md`)
+- [x] 9. Create feature documentation (`docs/features/qr-tags.md`)
 
 ## Review
 
@@ -25,7 +25,7 @@
 - `src/lib/qr-tags.ts` — Generates `HC-XXXXXX` codes from unambiguous alphabet (~729M combinations)
 - `src/app/dashboard/hive-scan/tag/[code]/page.tsx` — Scan landing page that looks up tag → shows hive record buttons or "not assigned" message
 - `src/app/dashboard/qr-tags/page.tsx` — Full CRUD management page with generate, assign/reassign, delete, and batch print
-- `docs/feature/qr-tags.md` — Feature documentation
+- `docs/features/qr-tags.md` — Feature documentation
 
 **Modified Files:**
 - `src/components/hive/HiveQRCode.tsx` — Changed props from `hiveId` to `tagCode`, URL now points to `/dashboard/hive-scan/tag/{tagCode}`
