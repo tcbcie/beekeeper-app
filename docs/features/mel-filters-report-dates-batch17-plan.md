@@ -42,4 +42,4 @@ The tasks, queens, analysis, feeding and inspections tools use these for "today"
 
 - `npx tsc --noEmit` shows no errors in `src/`, and ESLint is clean.
 - qa-engineer found no issues.
-- `.claude/skills/ai tools/Skill.md` gains rule 6: exact stored statuses, `todayInDublin()`, and no raw IDs.
+- `.claude/skills/ai-tools/SKILL.md` gains rule 6: exact stored statuses, `todayInDublin()`, and no raw IDs.

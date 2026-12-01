@@ -26,7 +26,7 @@ All 55 of Mel's data tools used one secret-key client (`getSupabase()` in `src/l
 
 ## Docs
 
-- The project skill `.claude/skills/ai tools/Skill.md` now shows the real pattern: the `Tool` type, the `getSupabase()` user client, and unique export names. Before, it pointed to a non-existent `@/lib/supabase/server`.
+- The project skill `.claude/skills/ai-tools/SKILL.md` now shows the real pattern: the `Tool` type, the `getSupabase()` user client, and unique export names. Before, it pointed to a non-existent `@/lib/supabase/server`.
 - `queen-rearing.md` lists the renamed tool.
 
 ## Verification

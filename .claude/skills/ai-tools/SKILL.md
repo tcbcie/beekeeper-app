@@ -1,5 +1,5 @@
 ---
-name: ai tools
+name: ai-tools
 description: Rules for creating or changing backend tools the AI assistant (Mel) can call, covering tenancy isolation via getSupabase(), safe lookups and failure handling. Use when adding or editing anything under src/lib/ai/tools.
 ---
 

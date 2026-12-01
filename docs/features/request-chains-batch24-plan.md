@@ -88,6 +88,6 @@ The saved returns' errors are still ignored, as before: auto-calculated values a
 
 ## Rules
 
-- Never `await` a query inside a loop over hives or nucs. Use `Promise.all`, and keep "latest per item" as one query per item (see `.claude/skills/ai tools/Skill.md`, rule 7).
+- Never `await` a query inside a loop over hives or nucs. Use `Promise.all`, and keep "latest per item" as one query per item (see `.claude/skills/ai-tools/SKILL.md`, rule 7).
 - External APIs that may repeat a request on one page (Open-Meteo) go through a shared helper that de-duplicates by URL.
 - A group-wide id list goes through a join filter or `fetchInChunks`, never one `.in()`.

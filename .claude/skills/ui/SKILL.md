@@ -9,7 +9,7 @@ HiveCraic is used outdoors, often in bright sunlight, by beekeepers who are most
 
 ## Technology
 
-- **Framework**: Next.js 15 (App Router), React 19.1
+- **Framework**: Next.js App Router and React (versions in `package.json`)
 - **Styling**: Tailwind CSS 4. Tokens are CSS variables in `src/app/globals.css` (`:root` for light, `.dark` for dark) and exposed to Tailwind in its `@theme inline` block. There is **no `tailwind.config`**.
 - **Components**: custom primitives in `src/components/ui`, no Radix
 - **Fonts**: each device's own system font via `--font-ui-sans`, `--font-ui-serif`, `--font-ui-mono`. Nothing is downloaded (owner decision, batch 47).

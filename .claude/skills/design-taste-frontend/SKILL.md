@@ -9,8 +9,8 @@ description: >-
   portfolio, product page, one-pager, hero or any public-facing web page, in any stack (HTML/CSS, React,
   Next.js, Vue, Svelte, Astro, Tailwind) — also when the user says a page looks generic, templated,
   "AI-made", sloppy, or asks to make it look designed, premium, award-level or less like every other
-  site. Also for app screens: dashboards, admin and analytics views, settings, inboxes and other screens
-  people work in, with their own run and rules.
+  site. Not for HiveCraic app screens (dashboard, hives, records, settings): those use the ui,
+  mobile-screen and hivecraic-frontend-design skills.
 ---
 
 # tasteskill v2

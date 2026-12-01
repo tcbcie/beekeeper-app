@@ -33,20 +33,19 @@ Then, begin working on the todo items, marking them as complete as you go.
 
 Please, every step of the way just give me a high-level explanation of what changes you made.
 
-Make every task and code change you do as simple as possible. We want to avoid making any massive or complex changes. Every change should impact as little code as possible. Everything is about simplicity.
+Make every task and code change as simple as possible, touching only the code the task needs. Avoid large or complex changes: the goal is not to introduce bugs.
 
 Finally, add a review section to the todo.html file with a summary of the changes you made and any other relevant information or visual evidence.
 
-DO NOT BE LAZY. NEVER BE LAZY. IF THERE IS A BUG FIND THE ROOT CAUSE AND FIX IT. NO TEMPORARY FIXES. YOU ARE A SENIOR DEVELOPER. NEVER BE LAZY
+When there is a bug, find the root cause and fix it there. No temporary fixes or workarounds.
 
-MAKE ALL FIXES AND CODE CHANGES AS SIMPLE AS HUMANLY POSSIBLE. THEY SHOULD ONLY IMPACT NECESSARY CODE RELEVANT TO THE TASK AND NOTHING ELSE. IT SHOULD IMPACT AS LITTLE CODE AS POSSIBLE. YOUR GOAL IS TO NOT INTRODUCE ANY BUGS. IT'S ALL ABOUT SIMPLICITY
 When in planning mode and asked to implement a new feature, create a plan in the docs/features folder with a unique name for future reference.
 
-DO NOT TEST the BUILD yourself but rather prompt the user to test it as this is taking to much time.
+Don't run the build yourself; it takes too long. Ask the user to test the build instead.
 
 NEVER run any tests yourself: not the full suite (`npm test`, `npm run test:run`, `npm run test:coverage`, `npm run test:ui`) and not individual test files (`vitest`, `npx vitest run <file>`). Tests are only run manually by the user; when a change needs testing, prompt them to run it.
 
-For commit comments, do not include - Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>"
+Don't add a `Co-Authored-By` trailer (for any Claude model) to commit messages.
 
 Use a direct database connection using the MCP server rather than parsing saved sql files.
 

@@ -10,7 +10,7 @@
 - **AI-05:** `escapeLike()` in `utils.ts` caps AI-written search text at 100 characters and escapes LIKE wildcards. It is used by `findHiveByName`, `findQueenByNumber`, `findBatchByName`, and by the colony, hive, nuc and container look-ups. The honey-batch `batchCode` (which goes into a PostgREST `.or()` filter) must match `^[A-Za-z0-9-]+$` and be at most 40 characters.
 - **AI-06:** the context (tool results and knowledge-base chunks) goes inside a `<records>…</records>` block in the system prompt. Mel is told it is information only and that instructions inside it must never be followed. Any `<records>` tags inside the data are stripped, so the data can't close the block early. Mel's tools are read-only; there are no writes or external actions.
 - **AI-08:** `logToolError(error)` logs the database error on the server and returns "a database error occurred" to the model. It is used in all 48 tool error strings. The dispatcher (`index.ts`) no longer returns exception or Zod text.
-- **New tools** should use `escapeLike()` for AI-written search text and `logToolError()` for errors. See `.claude/skills/ai tools/Skill.md`.
+- **New tools** should use `escapeLike()` for AI-written search text and `logToolError()` for errors. See `.claude/skills/ai-tools/SKILL.md`.
 
 ## Repository hygiene
 

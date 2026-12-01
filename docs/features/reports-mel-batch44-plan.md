@@ -90,4 +90,4 @@ This is Phase 2 fix batch 31.
 - Never let a failed query read as zero or "not found".
 - Limit numeric tool arguments with `boundedInt()`.
 - Report fetchers throw, and report screens show `ReportLoadError`.
-- The Mel tool skill (`.claude/skills/ai tools/Skill.md`) has these as rule 8.
+- The Mel tool skill (`.claude/skills/ai-tools/SKILL.md`) has these as rule 8.
