@@ -349,6 +349,9 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
   // in the same render, so the host never sees the old, taller height.
   const pagingKey = JSON.stringify([viewMode, selectedYears, selectedVegetation, periodFilter, selectedMonths])
   const [paging, setPaging] = useState({ key: pagingKey, visible: TABLE_PAGE_SIZE })
+  // Store the reset too (React's "adjust state while rendering"), or returning to the same view and filters
+  // would bring the old page count back
+  if (paging.key !== pagingKey) setPaging({ key: pagingKey, visible: TABLE_PAGE_SIZE })
   const visibleCount = paging.key === pagingKey ? paging.visible : TABLE_PAGE_SIZE
   const pagedRecords = filteredRecords.slice(0, visibleCount)
 

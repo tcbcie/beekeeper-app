@@ -24,5 +24,20 @@
 <li>Paging footer only shows when there are more than 25 records; at most 25, nothing extra is shown.</li>
 </ul>
 <p>Build, tests and the phone/desktop check (light and dark): passed (owner, 06/12/2026).</p>
+<h3>Production check after <code>2eb2c5c3</code> (framed as on tcbc.ie, 06/12/2026)</h3>
+<table border="1" cellpadding="4">
+<tr><th>Step</th><th>390 px: rows / reported height</th><th>1280 px: rows / reported height</th></tr>
+<tr><td>Chart (load)</td><td>– / 826</td><td>– / 610</td></tr>
+<tr><td>Table</td><td>25 / 4,003</td><td>25 / 2,275</td></tr>
+<tr><td>Show 25 more ×3</td><td>50 / 7,428 → 75 / 10,853 → 76 / 10,930 (button gone)</td><td>50 / 4,100 → 75 / 5,925 → 76 / 5,970 (button gone)</td></tr>
+<tr><td>Year chip off</td><td>25 of 33 / 4,067</td><td>25 of 33 / 2,275</td></tr>
+<tr><td>Chart, then Table again</td><td>826, then <strong>50</strong> / 7,428</td><td>610, then <strong>50</strong> / 4,100</td></tr>
+</table>
+<ul>
+<li><strong>Bug (D5):</strong> after “Show 25 more”, Chart → Table came back with 50 records. The paging was only <em>read</em> as 25 while the view or filters differed; the reset was never stored, so returning to the same view and filters matched the old key again. Fix: store the reset in the same render (<code>if (paging.key !== pagingKey) setPaging(…)</code>).</li>
+<li><strong>D3:</strong> 4,003 px on a phone against 4,000 px; the owner raised the limit to 4,200 px (brief updated).</li>
+<li>D1 (message shape, origin <code>https://www.hivecraic.com</code>, larger then smaller), D2 (25, footer, 48 px button) and D4 passed.</li>
+</ul>
+<p>Fix: committed and pushed on the owner’s instruction (06/12/2026); build and test results for it were not reported before the push.</p>
 </body>
 </html>

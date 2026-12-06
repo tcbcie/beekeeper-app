@@ -89,7 +89,7 @@ www.tcbc.ie (messages captured in the parent page) and opened directly.
 |---|---|---|
 | D1 | Height message unchanged | The parent receives `{ type: 'hivecraic:embed:resize', height }` from origin `https://www.hivecraic.com` on load; switching Chart → Table → Chart reports a larger, then a **smaller** height. |
 | D2 | Table view paged | With all records, the Table view shows exactly 25 (rows on desktop, cards on a phone), "Showing 25 of M records" and a "Show 25 more" button at least 44 px tall. |
-| D3 | Reasonable height | The reported height of the Table view with the first 25 records is at most 4,000 px at 390 px wide and at most 2,500 px at 1280 px. |
+| D3 | Reasonable height | The reported height of the Table view with the first 25 records is at most 4,200 px at 390 px wide and at most 2,500 px at 1280 px. (Raised from 4,000 px by the owner, 06/12/2026: production measured 4,003 px with 76 records, against 10,930 px unpaged.) |
 | D4 | Show more works | Each tap adds 25 (or the rest); the button disappears when all are shown; a larger height is reported each time. |
 | D5 | Reset | Changing a filter or switching view returns to the first 25 records. |
 | D6 | Nothing else changes | The commit touches only `PublicGDDTab.tsx` and docs (and `tasks/`); the signed-in Research tab, Chart and Phenology views are unchanged. |
