@@ -110,7 +110,7 @@ interface PublicGDDTabProps {
   regionLabel: string
 }
 
-const TABLE_PAGE_SIZE = 25
+const TABLE_PAGE_SIZE = 15
 
 export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGDDTabProps) {
   // Ids that tie the filter labels to their controls (screen readers name each filter)
@@ -344,8 +344,8 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
     })
   }, [records, selectedYears, selectedVegetation, allowedMonths])
 
-  // Table view in pages of 25, so the embed (sized to its content on tcbc.ie) stays a reasonable height.
-  // Paging belongs to one set of filters and view: when any of them changes, it starts again at 25,
+  // Table view in pages of TABLE_PAGE_SIZE, so the embed (sized to its content on tcbc.ie) stays a reasonable height.
+  // Paging belongs to one set of filters and view: when any of them changes, it starts again at the first page,
   // in the same render, so the host never sees the old, taller height.
   const pagingKey = JSON.stringify([viewMode, selectedYears, selectedVegetation, periodFilter, selectedMonths])
   const [paging, setPaging] = useState({ key: pagingKey, visible: TABLE_PAGE_SIZE })
@@ -1016,7 +1016,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
             ))}
           </div>
 
-          {/* Paging: 25 more at a time while records remain */}
+          {/* Paging: one more page at a time while records remain */}
           {filteredRecords.length > TABLE_PAGE_SIZE && (
             <div className="flex flex-col gap-3 border-t border-border p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-text-secondary">
@@ -1030,7 +1030,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                   onClick={() => setPaging({ key: pagingKey, visible: visibleCount + TABLE_PAGE_SIZE })}
                   className="min-h-12 w-full rounded-lg border border-border bg-surface px-4 py-2 text-base text-foreground transition-colors hover:bg-surface-elevated sm:w-auto"
                 >
-                  Show 25 more
+                  {`Show ${TABLE_PAGE_SIZE} more`}
                 </button>
               )}
             </div>

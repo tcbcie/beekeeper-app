@@ -2,6 +2,10 @@
 **Date:** 06/12/2026
 **Status:** Approved for implementation (handover brief)
 
+> **Update (06/12/2026):** the page size is now **15**, not 25 (`embed-table-page-size-15-plan.md`). Inside tcbc.ie's
+> 760 px column the embed shows the phone cards on desktop too, so 25 records were still about 3,800–4,000 px tall.
+> Where this brief says 25 below, read 15; the paging logic and its reset (`b72ada32`) are unchanged.
+
 > **For the coding agent.** A small, contained change to the public research embed. Follow this brief as written and
 > finish with the report in section 7. Each deliverable in section 6 will be checked independently on production
 > after deployment.

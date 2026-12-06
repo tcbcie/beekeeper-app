@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Research embed table in pages of 15</title>
+</head>
+<body>
+<h1>Research embed table in pages of 15</h1>
+<p><strong>Date:</strong> 06/12/2026 · Brief and deliverables (D1–D7): <code>docs/features/embed-table-page-size-15-plan.md</code>
+(follow-up to <code>embed-auto-height-plan.md</code>)</p>
+
+<h2>Plan</h2>
+<ul>
+<li>[x] <code>PublicGDDTab.tsx</code>: <code>TABLE_PAGE_SIZE = 15</code>; button text <code>`Show ${TABLE_PAGE_SIZE} more`</code>. Paging logic and reset (<code>b72ada32</code>), height message and layout untouched.</li>
+<li>[x] <code>tcbc-wordpress-research-widget.md</code>: paging section and heading say 15; no “25” left there</li>
+<li>[x] <code>embed-auto-height-plan.md</code>: note that the page size is now 15 (<code>embed-table-page-size-15-plan.md</code>)</li>
+<li>[x] Commit and push (owner’s instruction, 06/12/2026)</li>
+</ul>
+
+<h2>Risk found while planning: D2 at 390 px</h2>
+<p>From the production check of <code>b72ada32</code> (embed framed at full width, 390 px):</p>
+<table border="1" cellpadding="4">
+<tr><th>Records shown</th><th>Reported height</th></tr>
+<tr><td>25</td><td>4,003 px</td></tr>
+<tr><td>50</td><td>7,428 px</td></tr>
+</table>
+<p>So one phone card ≈ (7,428 − 4,003) / 25 = 137 px, and everything else (header, filters, paging line, footnote) ≈
+4,003 − 25 × 137 = 578 px. With 15 cards: 15 × 137 + 578 ≈ <strong>2,633 px</strong>, just over D2’s 2,600 px. Inside
+tcbc.ie’s phone column the embed is a little narrower, so slightly taller (the brief measured 4,023 px for 25).
+At 1280 px on tcbc.ie (760 px column, cards too) the brief’s 3,829 px for 25 gives roughly 2,400–2,550 px for 15: likely within 2,600.</p>
+<p><strong>Owner’s decision:</strong> keep 15 and raise D2 to 2,800 px (brief updated).</p>
+
+<h2>Review</h2>
+<ul>
+<li>Code: <code>TABLE_PAGE_SIZE = 15</code>; button text <code>`Show ${TABLE_PAGE_SIZE} more`</code>; three comments that said 25 now follow the constant. Paging logic, reset, height message and layout unchanged.</li>
+<li>Docs: widget doc paging section says 15 (no “25” left in it); update note at the top of <code>embed-auto-height-plan.md</code>; D2 in the brief raised to 2,800 px.</li>
+<li>Differences from the brief: D2 limit (owner’s decision); the three code comments (they would otherwise be wrong).</li>
+</ul>
+<p>Committed and pushed on the owner’s instruction (06/12/2026); build, test and phone/desktop results were not reported before the push.</p>
+</body>
+</html>

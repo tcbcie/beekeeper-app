@@ -304,14 +304,15 @@ embed reports (see the height contract below), so the embed no longer scrolls in
 
 Do not change the message's shape or timing without updating tcbc.ie.
 
-### Table view in pages of 25
+### Table view in pages of 15
 
-Because the frame now follows the content, the embed's Table view shows records in pages of 25 (desktop rows and phone
+Because the frame now follows the content, the embed's Table view shows records in pages of 15 (desktop rows and phone
 cards alike), so one tap on "Table" doesn't add thousands of pixels to the tcbc.ie page. Under the records:
-"Showing 25 of M records" and a **Show 25 more** button (48 px tall, full width on a phone) while records remain;
+"Showing 15 of M records" and a **Show 15 more** button (48 px tall, full width on a phone) while records remain;
 "Showing all M records" once they are all shown. Changing a filter (years, vegetation, period, months) or switching
-view goes back to the first 25. Each "Show 25 more" makes the content taller, which the reporter sends on. See
-`embed-auto-height-plan.md` (06/12/2026). The signed-in Research → GDD Data tab is not paged.
+view goes back to the first 15. Each "Show 15 more" makes the content taller, which the reporter sends on. See
+`embed-auto-height-plan.md` and `embed-table-page-size-15-plan.md` (06/12/2026; the page was made smaller
+because inside tcbc.ie's 760 px column the embed shows the phone cards, about 150 px each). The signed-in Research → GDD Data tab is not paged.
 
 ## Files
 
