@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Research embed sized to its content on tcbc.ie</title>
+</head>
+<body>
+<h1>Research embed sized to its content on tcbc.ie</h1>
+<p><strong>Date:</strong> 06/12/2026 · Brief and deliverables (D1–D7): <code>docs/features/embed-auto-height-plan.md</code></p>
+
+<h2>Todo</h2>
+<ul>
+<li>[x] Checked <code>IframeHeightReporter</code> against the height contract: it already measures the content wrapper and reports both up and down; unchanged</li>
+<li>[x] <code>PublicGDDTab.tsx</code>: Table view in pages of 25 (desktop rows and phone cards), “Showing N of M records”, “Show 25 more” (48 px)</li>
+<li>[x] Back to 25 when the filters or the view change</li>
+<li>[x] <code>tcbc-wordpress-research-widget.md</code>: height contract and paging; “intentionally fixed-height” sentence removed</li>
+<li>[x] You check on a phone and desktop (light and dark), run the build and tests; commit; push when you say so (pushed: not yet)</li>
+</ul>
+
+<h2>Review</h2>
+<ul>
+<li>One file of code changed: <code>PublicGDDTab.tsx</code> (a page size, the paging state, the slice, and the footer under the table).</li>
+<li>Difference from the brief: instead of resetting <code>visible</code> in the handlers or an effect, the paging is stored with a key made from the view and filters; a new key means 25 again in the same render. An effect would reset only after the render had been painted, so tcbc.ie could briefly see, and size the frame to, the old tall height; it would also add another set-state-in-effect lint warning.</li>
+<li>Paging footer only shows when there are more than 25 records; at most 25, nothing extra is shown.</li>
+</ul>
+<p>Build, tests and the phone/desktop check (light and dark): passed (owner, 06/12/2026).</p>
+</body>
+</html>

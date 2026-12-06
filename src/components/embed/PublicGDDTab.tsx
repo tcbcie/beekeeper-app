@@ -110,6 +110,8 @@ interface PublicGDDTabProps {
   regionLabel: string
 }
 
+const TABLE_PAGE_SIZE = 25
+
 export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGDDTabProps) {
   // Ids that tie the filter labels to their controls (screen readers name each filter)
   const filterId = useId()
@@ -341,6 +343,14 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
       return true
     })
   }, [records, selectedYears, selectedVegetation, allowedMonths])
+
+  // Table view in pages of 25, so the embed (sized to its content on tcbc.ie) stays a reasonable height.
+  // Paging belongs to one set of filters and view: when any of them changes, it starts again at 25,
+  // in the same render, so the host never sees the old, taller height.
+  const pagingKey = JSON.stringify([viewMode, selectedYears, selectedVegetation, periodFilter, selectedMonths])
+  const [paging, setPaging] = useState({ key: pagingKey, visible: TABLE_PAGE_SIZE })
+  const visibleCount = paging.key === pagingKey ? paging.visible : TABLE_PAGE_SIZE
+  const pagedRecords = filteredRecords.slice(0, visibleCount)
 
   // Phenology chart data — group by vegetation, compare years
   const { chartData, dateMap } = useMemo(() => {
@@ -937,7 +947,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                 </tr>
               </thead>
               <tbody>
-                {filteredRecords.map(record => (
+                {pagedRecords.map(record => (
                   <tr key={record.id} className="border-b border-border hover:bg-surface-secondary">
                     <td className="p-3 text-foreground font-medium">{record.year}</td>
                     <td className="p-3 text-text-secondary text-sm">{record.city || '—'}</td>
@@ -973,7 +983,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
 
           {/* Mobile cards */}
           <div className="md:hidden divide-y divide-border">
-            {filteredRecords.map(record => (
+            {pagedRecords.map(record => (
               <div key={record.id} className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <button
@@ -1002,6 +1012,26 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
               </div>
             ))}
           </div>
+
+          {/* Paging: 25 more at a time while records remain */}
+          {filteredRecords.length > TABLE_PAGE_SIZE && (
+            <div className="flex flex-col gap-3 border-t border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-text-secondary">
+                {visibleCount < filteredRecords.length
+                  ? `Showing ${visibleCount} of ${filteredRecords.length} records`
+                  : `Showing all ${filteredRecords.length} records`}
+              </p>
+              {visibleCount < filteredRecords.length && (
+                <button
+                  type="button"
+                  onClick={() => setPaging({ key: pagingKey, visible: visibleCount + TABLE_PAGE_SIZE })}
+                  className="min-h-12 w-full rounded-lg border border-border bg-surface px-4 py-2 text-base text-foreground transition-colors hover:bg-surface-elevated sm:w-auto"
+                >
+                  Show 25 more
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 

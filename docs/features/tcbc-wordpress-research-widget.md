@@ -285,7 +285,33 @@ Usage inside any WordPress page/post:
 [tcbc_gdd_iframe]
 ```
 
-The iframe is intentionally fixed-height (no auto-resize): the embed page is mostly a single chart and a table, so a generous default (~900px) avoids the postMessage/iframe-resizer dance.
+The shortcode above sets a fixed height. Since December 2026, tcbc.ie instead sizes the iframe to the height the
+embed reports (see the height contract below), so the embed no longer scrolls inside the page on a phone.
+
+### Height contract (tcbc.ie relies on it)
+
+`IframeHeightReporter` (`src/components/embed/IframeHeightReporter.tsx`, wrapped round every page by
+`src/app/embed/layout.tsx`) tells the host page how tall the embed's content is:
+
+- **Message:** `{ type: 'hivecraic:embed:resize', height: <integer px> }`, posted with
+  `window.parent.postMessage(…, '*')`. Only when the page is framed.
+- **When:** on mount, on `load`, and whenever the content wrapper's height changes, **up or down** (switching from
+  Table back to Chart reports the smaller height).
+- **What:** `height` is the content wrapper's height, rounded up, never the viewport's, so it can shrink. The embed
+  layout has no viewport-based minimum height for the same reason.
+- `targetOrigin` stays `'*'`: the height is not sensitive. The host checks that the message comes from
+  `https://www.hivecraic.com`.
+
+Do not change the message's shape or timing without updating tcbc.ie.
+
+### Table view in pages of 25
+
+Because the frame now follows the content, the embed's Table view shows records in pages of 25 (desktop rows and phone
+cards alike), so one tap on "Table" doesn't add thousands of pixels to the tcbc.ie page. Under the records:
+"Showing 25 of M records" and a **Show 25 more** button (48 px tall, full width on a phone) while records remain;
+"Showing all M records" once they are all shown. Changing a filter (years, vegetation, period, months) or switching
+view goes back to the first 25. Each "Show 25 more" makes the content taller, which the reporter sends on. See
+`embed-auto-height-plan.md` (06/12/2026). The signed-in Research → GDD Data tab is not paged.
 
 ## Files
 
