@@ -3,6 +3,8 @@
 
 export interface EmbedRegion {
   viewName: string
+  /** Anon-readable yearly totals (year, observations, beekeepers) for the phenology feed. */
+  contributorsViewName: string
   label: string
   latitude: number
   longitude: number
@@ -12,6 +14,7 @@ export interface EmbedRegion {
 export const EMBED_REGIONS: Record<string, EmbedRegion> = {
   galway: {
     viewName: 'public_galway_gdd',
+    contributorsViewName: 'public_galway_gdd_contributors',
     label: 'Galway',
     latitude: 53.2707,
     longitude: -9.0568,

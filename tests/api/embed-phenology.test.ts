@@ -4,10 +4,11 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 /**
  * The public phenology feed for tcbc.ie (docs/features/tcbc-phenology-feed.md): input bounds, the
  * community-mode merge, GDD sums from the shared formula, cache headers, 502 on upstream failure,
- * and no personal fields in the payload.
+ * no personal fields in the payload, the yearly contributors and the plants flowering now.
  */
 
 const dbResult = vi.hoisted(() => ({ data: [] as unknown[] | null, error: null as unknown }))
+const contributorsResult = vi.hoisted(() => ({ data: [] as unknown[] | null, error: null as unknown }))
 vi.mock('@supabase/supabase-js', () => {
   const query = {
     select: () => query,
@@ -15,7 +16,15 @@ vi.mock('@supabase/supabase-js', () => {
     order: () => query,
     limit: async () => dbResult,
   }
-  return { createClient: () => ({ from: () => query }) }
+  const contributorsQuery = {
+    select: () => contributorsQuery,
+    in: async () => contributorsResult,
+  }
+  return {
+    createClient: () => ({
+      from: (name: string) => (name === 'public_galway_gdd_contributors' ? contributorsQuery : query),
+    }),
+  }
 })
 
 vi.mock('@/lib/dublin-date', async importOriginal => ({
@@ -51,6 +60,8 @@ describe('GET /api/embed/phenology', () => {
   beforeEach(() => {
     dbResult.data = []
     dbResult.error = null
+    contributorsResult.data = []
+    contributorsResult.error = null
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -134,5 +145,80 @@ describe('GET /api/embed/phenology', () => {
     for (const field of ['user_id', 'apiary_id', 'city', 'Mace', 'latitude', 'notes', '"id"']) {
       expect(text).not.toContain(field)
     }
+  })
+
+  it('adds the contributors per requested year, with 0 observations for a year without a row', async () => {
+    stubArchive()
+    contributorsResult.data = [{ year: 2025, observations: 87, beekeepers: 7 }]
+    const feed = await (await call('region=galway&years=2025,2026')).json()
+    expect(feed.contributors).toEqual({
+      '2025': { observations: 87, beekeepers: 7 },
+      '2026': { observations: 0, beekeepers: null },
+    })
+  })
+
+  it('leaves contributors out, and still answers, when that view cannot be read', async () => {
+    stubArchive()
+    contributorsResult.error = { message: 'down' }
+    const res = await call('region=galway&years=2025,2026')
+    expect(res.status).toBe(200)
+    const feed = await res.json()
+    expect(feed).not.toHaveProperty('contributors')
+    expect(feed.version).toBe(1)
+    expect(feed.flowering_now).toEqual([])
+  })
+
+  it('lists the plants in flower today (15 March 2026), with keys that match the events', async () => {
+    stubArchive()
+    const row = (name: string, start: string, end: string | null = null, year = 2026) => ({
+      vegetation_name: name,
+      year,
+      start_date: start,
+      end_date: end,
+      gdd_value: null,
+    })
+    dbResult.data = [
+      row('Start today', '2026-03-15'),
+      row('Start 42 days ago', '2026-02-01'),
+      row('Start 43 days ago', '2026-01-31'),
+      row('End yesterday', '2026-03-01', '2026-03-14'),
+      row('End today', '2026-03-02', '2026-03-15'),
+      row('Future end', '2026-01-05', '2026-04-30'),
+      // A later in-flower record of the same plant does not move its start
+      row('Future end', '2026-03-10'),
+      row('Start tomorrow', '2026-03-16'),
+      row('Brood started', '2026-03-10'),
+      row('Pollen in', '2026-03-10'),
+      row('Last year', '2025-03-10', '2026-04-01', 2025),
+    ]
+    const feed = await (await call('region=galway&years=2025,2026')).json()
+    expect(feed.flowering_now).toEqual([
+      { key: 'future-end', name: 'Future end', since: '2026-01-05' },
+      { key: 'start-42-days-ago', name: 'Start 42 days ago', since: '2026-02-01' },
+      { key: 'end-today', name: 'End today', since: '2026-03-02' },
+      { key: 'start-today', name: 'Start today', since: '2026-03-15' },
+    ])
+    const eventKeys = feed.events.map((e: { key: string }) => e.key)
+    for (const plant of feed.flowering_now) expect(eventKeys).toContain(plant.key)
+  })
+
+  it('keeps at most 12 plants in flower, and none when this year is not requested', async () => {
+    stubArchive()
+    dbResult.data = Array.from({ length: 14 }, (_, i) => ({
+      vegetation_name: `Plant ${String(i + 1).padStart(2, '0')}`,
+      year: 2026,
+      start_date: `2026-03-${String(i + 1).padStart(2, '0')}`,
+      end_date: null,
+      gdd_value: null,
+    }))
+    const feed = await (await call('region=galway&years=2026')).json()
+    expect(feed.flowering_now).toHaveLength(12)
+    expect(feed.flowering_now[0].since).toBe('2026-03-01')
+    expect(feed.flowering_now[11].since).toBe('2026-03-12')
+
+    // A 2025 record whose end is still to come does not count: only this year's records do
+    dbResult.data = [{ vegetation_name: 'Ivy', year: 2025, start_date: '2025-03-10', end_date: '2026-04-01', gdd_value: null }]
+    const past = await (await call('region=galway&years=2024,2025')).json()
+    expect(past.flowering_now).toEqual([])
   })
 })

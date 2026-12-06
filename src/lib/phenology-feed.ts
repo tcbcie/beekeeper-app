@@ -12,6 +12,10 @@ export const DEFAULT_SUM_DATES = ['02-01', '03-01', '04-01', '05-01']
 const MAX_YEARS = 3
 const MAX_DATES = 12
 const MAX_EVENTS = 100
+const MAX_FLOWERING_NOW = 12
+/** A record with no end date counts as in flower for this many days after its start. */
+const OPEN_FLOWERING_DAYS = 42
+const isColonyEvent = (name: string) => /^(brood|pollen)\b/i.test(name)
 
 /** One row of a public_<region>_gdd view, only the columns the feed needs. */
 export interface PublicGddRow {
@@ -33,6 +37,12 @@ export interface PhenologyEvent {
   name: string
   category: 'plant' | 'colony'
   observations: Record<string, PhenologyObservation | null>
+}
+
+export interface FloweringNow {
+  key: string
+  name: string
+  since: string
 }
 
 export interface GddSum {
@@ -131,7 +141,7 @@ export function buildEvents(
       event = {
         key,
         name,
-        category: /^(brood|pollen)\b/i.test(name) ? 'colony' : 'plant',
+        category: isColonyEvent(name) ? 'colony' : 'plant',
         observations: Object.fromEntries(years.map(y => [String(y), null])),
       }
       events.set(key, event)
@@ -160,6 +170,44 @@ export function buildEvents(
   return [...events.values()]
     .sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name))
     .slice(0, MAX_EVENTS)
+}
+
+/** `date` (YYYY-MM-DD) moved by `days` days. */
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * Plants recorded as in flower on `today` (Europe/Dublin): rows of the current year that have started
+ * and either end today or later, or have no end and started within the last 42 days. One entry per
+ * event key (the same key and name as buildEvents), `since` the earliest in-flower start, ordered by
+ * `since` then name, at most 12. Colony events (brood, pollen) are left out.
+ */
+export function buildFloweringNow(rows: PublicGddRow[], today: string): FloweringNow[] {
+  const currentYear = Number(today.slice(0, 4))
+  const openFrom = addDays(today, -OPEN_FLOWERING_DAYS)
+  // buildEvents names an event after the first row with its key, so take names the same way
+  const names = new Map<string, string>()
+  const since = new Map<string, string>()
+  for (const row of rows) {
+    const name = row.vegetation_name?.trim()
+    const key = name ? eventKey(name) : ''
+    if (!name || !key || !isIsoDate(row.start_date)) continue
+    if (!names.has(key)) names.set(key, name)
+
+    if (row.year !== currentYear || isColonyEvent(name) || row.start_date > today) continue
+    const end = row.end_date && isIsoDate(row.end_date) ? row.end_date : null
+    const inFlower = end ? end >= today : row.start_date >= openFrom
+    if (!inFlower) continue
+    const earliest = since.get(key)
+    if (!earliest || row.start_date < earliest) since.set(key, row.start_date)
+  }
+  return [...since.entries()]
+    .map(([key, start]) => ({ key, name: names.get(key)!, since: start }))
+    .sort((a, b) => a.since.localeCompare(b.since) || a.name.localeCompare(b.name))
+    .slice(0, MAX_FLOWERING_NOW)
 }
 
 /**
