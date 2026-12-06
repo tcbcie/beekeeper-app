@@ -2,12 +2,18 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { safeRedirectPath } from '@/lib/safe-redirect'
+import { signupSource } from '@/lib/signup-source'
+
+/** How recently an account must have been created for the callback to record its sign-up source. */
+const NEW_ACCOUNT_MS = 10 * 60 * 1000
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
   // Where to go once signed in (set by the login page), checked like the login page's redirect
   const next = safeRedirectPath(requestUrl.searchParams.get('next')) ?? '/dashboard'
+  // The site a Google sign-up came from (set by the login page), e.g. tcbc
+  const ref = signupSource(requestUrl.searchParams.get('ref'))
 
   if (code) {
     const cookieStore = await cookies()
@@ -44,6 +50,22 @@ export async function GET(request: Request) {
       return NextResponse.redirect(
         new URL(`/login?error=auth_error&redirect=${encodeURIComponent(next)}`, requestUrl.origin)
       )
+    }
+
+    // A Google account created just now from a link on another site: record which site. Never
+    // returning users (10-minute rule) or an account that already has a source. Errors are ignored.
+    const user = sessionData?.user
+    if (
+      ref &&
+      user &&
+      !user.user_metadata?.signup_source &&
+      Date.now() - Date.parse(user.created_at) < NEW_ACCOUNT_MS
+    ) {
+      try {
+        await supabase.auth.updateUser({ data: { signup_source: ref } })
+      } catch {
+        // Not worth failing a sign-in over
+      }
     }
 
     // Check if this user account has been deleted

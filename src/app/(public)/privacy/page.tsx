@@ -35,7 +35,7 @@ const sections: PrivacySection[] = [
     icon: BarChart3,
     title: 'Information We Collect',
     items: [
-      { label: 'Account Information', desc: 'Email address, password (encrypted), and user profile data' },
+      { label: 'Account Information', desc: 'Email address, password (encrypted), and user profile data. When you sign up from a link on another site (for example tcbc.ie), we record which site it was, to understand how people find HiveCraic.' },
       { label: 'Beekeeping Data', desc: 'All data you enter about your apiaries, hives, queens, inspections, and related activities' },
       { label: 'Usage Data', desc: 'Activity timestamps for online user tracking (visible to administrators)' },
       { label: 'Subscription Info', desc: 'Subscription status, payment dates, and tier information' },
@@ -142,7 +142,7 @@ export default function PrivacyPage() {
             description="How HiveCraic collects, uses, and protects your personal information."
             className="justify-center text-center [&>div]:mx-auto [&>div]:max-w-2xl [&_h1]:text-3xl [&_h1]:sm:text-4xl"
           />
-          <p className="mt-4 text-sm text-text-tertiary">Last updated: November 2026</p>
+          <p className="mt-4 text-sm text-text-tertiary">Last updated: December 2026</p>
         </div>
       </Panel>
 

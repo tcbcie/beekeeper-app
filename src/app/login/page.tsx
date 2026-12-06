@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import { safeRedirectPath } from '@/lib/safe-redirect'
+import { signupSource } from '@/lib/signup-source'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import PageShell from '@/components/ui/PageShell'
 import PageHeader from '@/components/ui/PageHeader'
@@ -22,6 +23,8 @@ function LoginForm() {
   const searchParams = useSearchParams()
   // Where to go after signing in: only in-app pages we allow (shared with the sign-in callback)
   const redirectUrl = safeRedirectPath(searchParams.get('redirect')) ?? '/dashboard'
+  // The site a sign-up came from (e.g. ref=tcbc), recorded on the new account
+  const ref = signupSource(searchParams.get('ref'))
 
   useEffect(() => {
     const emailParam = searchParams.get('email')
@@ -81,6 +84,7 @@ function LoginForm() {
           options: {
             data: {
               full_name: email.split('@')[0],
+              ...(ref && { signup_source: ref }),
             },
             // Through the sign-in callback, which signs the new user in and then goes on to the
             // target (e.g. the invitation they came from)
@@ -137,8 +141,10 @@ function LoginForm() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          // The callback goes on to the target once Google sign-in completes
-          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectUrl)}`,
+          // The callback goes on to the target once Google sign-in completes, and records `ref` on a new account
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectUrl)}${
+            ref ? `&ref=${encodeURIComponent(ref)}` : ''
+          }`,
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
