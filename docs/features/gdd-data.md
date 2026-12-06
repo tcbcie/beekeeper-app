@@ -40,6 +40,10 @@ A "GDD Data" tab in the Research section that displays Growing Degree Day record
 - **Vegetation dropdown**: Filter by vegetation type
 - **Apiary dropdown**: Filter by location
 - **Reset button**: Clear all filters
+- **Labels**: each filter's label sits on its own line above its control, in Research → GDD Data and in the public
+  research embed (`/embed/research/<region>`). The dropdown labels are tied to their selects (`htmlFor`/`id` from
+  `useId()`), and "Years (compare)" and "Period" name their chip groups (`role="group"`, `aria-labelledby`), so screen
+  readers announce each filter by name. See `gdd-filter-labels-fix-plan.md` (06/12/2026).
 
 ## GDD Calculation
 

@@ -34,7 +34,7 @@ function fetchRegionArchive(region: string, year: number): Promise<OpenMeteoDail
   regionArchiveCache.set(key, request)
   return request
 }
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, useId } from 'react'
 import { supabase } from '@/lib/supabase'
 import { Thermometer, Loader2, Filter, BarChart3, Table, TrendingUp, Flower2 } from 'lucide-react'
 import VegetationInfoModal from '@/components/shared/VegetationInfoModal'
@@ -111,6 +111,8 @@ interface PublicGDDTabProps {
 }
 
 export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGDDTabProps) {
+  // Ids that tie the filter labels to their controls (screen readers name each filter)
+  const filterId = useId()
   const [records, setRecords] = useState<PublicGDDRow[]>([])
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>('chart')
@@ -638,8 +640,8 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
           <div className="flex flex-wrap gap-4">
             {/* Year chips */}
             <div className="space-y-1.5">
-              <label className="text-sm text-text-secondary">Years (compare)</label>
-              <div className="flex flex-wrap gap-1.5">
+              <span id={`${filterId}-years`} className="block text-sm text-text-secondary">Years (compare)</span>
+              <div role="group" aria-labelledby={`${filterId}-years`} className="flex flex-wrap gap-1.5">
                 {years.map(year => (
                   <button
                     key={year}
@@ -659,8 +661,9 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
 
             {/* Vegetation */}
             <div className="space-y-1.5">
-              <label className="text-sm text-text-secondary">Vegetation</label>
+              <label htmlFor={`${filterId}-vegetation`} className="block text-sm text-text-secondary">Vegetation</label>
               <select
+                id={`${filterId}-vegetation`}
                 value={selectedVegetation}
                 onChange={(e) => setSelectedVegetation(e.target.value)}
                 className="min-h-12 px-3 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
@@ -675,8 +678,8 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
             {/* Period filter */}
             {viewMode === 'chart' && chartType === 'vegetation' && (
               <div className="space-y-1.5">
-                <label className="text-sm text-text-secondary">Period</label>
-                <div className="flex flex-wrap gap-1.5">
+                <span id={`${filterId}-period`} className="block text-sm text-text-secondary">Period</span>
+                <div role="group" aria-labelledby={`${filterId}-period`} className="flex flex-wrap gap-1.5">
                   {([['all', 'All'], ['q1', 'Q1'], ['q2', 'Q2'], ['q3', 'Q3'], ['q4', 'Q4'], ['custom', 'Custom']] as const).map(([key, label]) => (
                     <button
                       key={key}

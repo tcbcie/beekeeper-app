@@ -1,7 +1,7 @@
 'use client'
 import { getCurrentDate, toLocalDateString } from '@/lib/date-utils'
 import { fetchArchiveDaily, calculateGDDFromDaily, getSeasonalMultiplier } from '@/lib/gdd'
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, useId } from 'react'
 import { supabase } from '@/lib/supabase'
 import { Thermometer, Share2, Loader2, ExternalLink, Filter, BarChart3, Table, TrendingUp, Flower2, Users, CalendarDays } from 'lucide-react'
 import Link from 'next/link'
@@ -90,6 +90,8 @@ const YEAR_COLORS = [
 ]
 
 export default function GDDDataTab({ userId }: GDDDataTabProps) {
+  // Ids that tie the filter labels to their controls (screen readers name each filter)
+  const filterId = useId()
   const [records, setRecords] = useState<GDDRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>('chart')
@@ -945,8 +947,8 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
           <div className="flex flex-wrap gap-4">
             {/* Year Filter - Multi-select chips */}
             <div className="space-y-1.5">
-              <label className="text-sm text-text-secondary">Years (compare)</label>
-              <div className="flex flex-wrap gap-1.5">
+              <span id={`${filterId}-years`} className="block text-sm text-text-secondary">Years (compare)</span>
+              <div role="group" aria-labelledby={`${filterId}-years`} className="flex flex-wrap gap-1.5">
                 {years.map(year => (
                   <Button
                     key={year}
@@ -965,8 +967,9 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
 
             {/* Vegetation Filter */}
             <div className="space-y-1.5">
-              <label className="text-sm text-text-secondary">Vegetation</label>
+              <label htmlFor={`${filterId}-vegetation`} className="block text-sm text-text-secondary">Vegetation</label>
               <select
+                id={`${filterId}-vegetation`}
                 value={selectedVegetation}
                 onChange={(e) => setSelectedVegetation(e.target.value)}
                 className="min-h-12 px-3 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
@@ -980,8 +983,9 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
 
             {/* Apiary Filter */}
             <div className="space-y-1.5">
-              <label className="text-sm text-text-secondary">Apiary</label>
+              <label htmlFor={`${filterId}-apiary`} className="block text-sm text-text-secondary">Apiary</label>
               <select
+                id={`${filterId}-apiary`}
                 value={selectedApiary}
                 onChange={(e) => setSelectedApiary(e.target.value)}
                 className="min-h-12 px-3 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
@@ -996,8 +1000,8 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
             {/* Period Filter */}
             {viewMode === 'chart' && chartType === 'vegetation' && (
               <div className="space-y-1.5">
-                <label className="text-sm text-text-secondary">Period</label>
-                <div className="flex flex-wrap gap-1.5">
+                <span id={`${filterId}-period`} className="block text-sm text-text-secondary">Period</span>
+                <div role="group" aria-labelledby={`${filterId}-period`} className="flex flex-wrap gap-1.5">
                   {([['all', 'All'], ['q1', 'Q1'], ['q2', 'Q2'], ['q3', 'Q3'], ['q4', 'Q4'], ['custom', 'Custom']] as const).map(([key, label]) => (
                     <Button
                       key={key}

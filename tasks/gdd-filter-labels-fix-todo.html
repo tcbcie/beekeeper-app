@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>GDD filter labels above their controls</title>
+</head>
+<body>
+<h1>GDD filter labels above their controls</h1>
+<p><strong>Date:</strong> 06/12/2026 · Brief and deliverables (D1–D6): <code>docs/features/gdd-filter-labels-fix-plan.md</code></p>
+
+<h2>Root cause</h2>
+<p>Each filter's <code>&lt;label&gt;</code> is inline, so it shares a line with an inline <code>&lt;select&gt;</code>, and
+<code>space-y-1.5</code> pushes the select down beside it. Fixed by making the labels block-level and tying them to their controls.</p>
+
+<h2>Todo</h2>
+<ul>
+<li>[x] <code>GDDDataTab.tsx</code>: Vegetation and Apiary labels <code>block</code> with <code>htmlFor</code>/<code>id</code> (<code>useId()</code>)</li>
+<li>[x] <code>GDDDataTab.tsx</code>: Years (compare) and Period headings as <code>span</code>, chip containers <code>role="group"</code> + <code>aria-labelledby</code></li>
+<li>[x] <code>PublicGDDTab.tsx</code>: the same for Vegetation, Years (compare) and Period</li>
+<li>[x] <code>docs/features/gdd-data.md</code>: labelled filters (<code>research-screens-batch42-plan.md</code> does not describe the filter markup, so unchanged)</li>
+<li>[x] You check on a phone and desktop (light and dark), run the build and tests; commit; push when you say so (pushed: not yet)</li>
+</ul>
+
+<h2>Review</h2>
+<ul>
+<li>Seven labels changed across the two components; classes are the same apart from <code>block</code>, so size and colour are unchanged.</li>
+<li>No change to filter options, chips, selections, spacing or the chart.</li>
+<li>No differences from the brief.</li>
+</ul>
+<p>Build, tests and the phone/desktop check (light and dark): passed (owner, 06/12/2026).</p>
+</body>
+</html>
