@@ -1,6 +1,6 @@
 # Feature: Public phenology feed for tcbc.ie
 
-**Date:** 24/11/2026
+**Date:** 24/11/2026 (phase 2: 06/12/2026, see `tcbc-feed-phase2-plan.md`)
 **Status:** Implemented
 
 ## 1. Overview
@@ -46,11 +46,13 @@ Live URL: `https://www.hivecraic.com/api/embed/phenology`. The TCBC owner sets
 
 | File | Role |
 |---|---|
-| `src/app/api/embed/phenology/route.ts` | GET handler: validation, anon Supabase read, archive fetches, JSON and cache headers |
-| `src/lib/phenology-feed.ts` | Pure builders: `parseYears`, `parseDates`, `eventKey`, `buildEvents`, `buildGddSums`, `gddOnDate`, `dateReached` |
+| `src/app/api/embed/phenology/route.ts` | GET handler: validation, anon Supabase reads (observations, contributors), archive fetches, JSON and cache headers |
+| `src/lib/phenology-feed.ts` | Pure builders: `parseYears`, `parseDates`, `eventKey`, `buildEvents`, `buildFloweringNow`, `buildGddSums`, `gddOnDate`, `dateReached` |
 | `src/lib/embed-archive.ts` | `fetchEmbedArchive(region, year)`: Open-Meteo archive through Next's fetch cache (6 h current year, 30 days past years, 15 s time limit) |
-| `src/lib/embed-regions.ts` | Region allow-list (`galway`: `public_galway_gdd`, 53.2707, −9.0568) and `EMBED_FIRST_YEAR` |
+| `src/lib/embed-regions.ts` | Region allow-list (`galway`: `public_galway_gdd`, `public_galway_gdd_contributors`, 53.2707, −9.0568) and `EMBED_FIRST_YEAR` |
 | `supabase/migrations/20261124100000_capture_public_galway_gdd_view.sql` | Records `shared_gdd_records_community` and `public_galway_gdd`. Both were created by hand earlier, so this file is documentation only and the live database is unchanged. |
+| `supabase/migrations/20261206100000_public_galway_gdd_contributors.sql` | `public_galway_gdd_contributors`: yearly totals for `contributors` (phase 2) |
+| `src/lib/signup-source.ts` | `signupSource(ref)`: the `ref` check shared by the login page and the sign-in callback (phase 2) |
 | `tests/api/embed-phenology.test.ts` | Route tests |
 
 ### Parameters
@@ -61,7 +63,8 @@ Live URL: `https://www.hivecraic.com/api/embed/phenology`. The TCBC owner sets
 | `years` | Required. 1–3 four-digit years, from `EMBED_FIRST_YEAR` to the current Irish year. Duplicates are removed and the years are echoed in ascending order. |
 | `dates` | Optional. Up to 12 real `MM-DD` days (`02-29` allowed). Duplicates are removed and the days are sorted into calendar order. |
 
-`502 {"error": "..."}` is returned when the view or any needed archive year can't be read. The feed never returns a partial answer.
+`502 {"error": "..."}` is returned when the view or any needed archive year can't be read. The feed never returns a partial answer,
+with one exception: if the contributors view can't be read, the `contributors` key is left out and the rest is served as usual.
 
 ### Data path and privacy
 
@@ -69,6 +72,13 @@ Live URL: `https://www.hivecraic.com/api/embed/phenology`. The TCBC owner sets
   only `vegetation_name, year, start_date, end_date, gdd_value`.
   - The view already leaves out user ids and coordinates.
   - `gdd_records`, `shared_gdd_records_community` and `get_shared_gdd_records()` remain closed to `anon`.
+- **Contributors:** the route reads the anon-readable `public_galway_gdd_contributors` view (`year, observations,
+  beekeepers`), which has one row per year and nothing else.
+  - `observations` is the number of rows in `public_galway_gdd` for that year.
+  - `beekeepers` is the number of different people behind them, published **only when it is 5 or more**. Below 5 the
+    view itself returns `null`, so small groups can't be singled out. The rule is in SQL, not in the route.
+  - Like `public_galway_gdd`, the view is not `security_invoker`: it reads `shared_gdd_records_community` as its owner.
+    Only `anon` has SELECT on it.
 - **Payload:** the feed carries no ids, user ids, apiary ids, cities, coordinates or notes. The only coordinates
   in it are the region centroid used for temperatures, in `source.temperatures`.
 
@@ -87,9 +97,25 @@ Live URL: `https://www.hivecraic.com/api/embed/phenology`. The TCBC owner sets
   "gdd_sums": [
     { "date": "02-01", "values": { "2025": 91.7, "2026": 81.8 }, "reached_previous_year": { "2025": "2024-02-02", "2026": "2025-01-31" } }
   ],
-  "source": { "observations": "...", "temperatures": "...", "formula": "..." }
+  "source": { "observations": "...", "temperatures": "...", "formula": "..." },
+  "contributors": {
+    "2025": { "observations": 87, "beekeepers": 7 },
+    "2026": { "observations": 55, "beekeepers": null }
+  },
+  "flowering_now": [
+    { "key": "gorse", "name": "Gorse", "since": "2026-11-20" },
+    { "key": "ivy", "name": "Ivy", "since": "2026-09-02" }
+  ]
 }
 ```
+
+`contributors` and `flowering_now` were added in phase 2 (December 2026). They are additive: `version` stays 1 and
+the other keys are unchanged.
+
+- `contributors`: one entry per requested year, keyed by the year as a string. A year with no shared records is
+  `{ "observations": 0, "beekeepers": null }`. Left out when the contributors view can't be read.
+- `flowering_now`: always present, `[]` when nothing qualifies (also when the current year isn't requested).
+  `key` and `name` are the same as in the matching `events` entry, so tcbc.ie can link the two.
 
 ### Rules
 
@@ -103,6 +129,15 @@ Live URL: `https://www.hivecraic.com/api/embed/phenology`. The TCBC owner sets
 - Events are ordered by days from 1 January to the start, using the latest year the event was seen. A December
   start, such as gorse, sorts first. The list is capped at 100 events.
 
+**Flowering now** (`buildFloweringNow`, dates in Europe/Dublin)
+- Only records of the current year (the year of today) count, with a vegetation name that isn't a colony event.
+- A record is in flower when it has started (`start_date` ≤ today) and either its `end_date` is today or later, or it
+  has no `end_date` and started **within the last 42 days** (a start exactly 42 days ago counts). The 42-day cap stops a
+  record that was never closed from staying in flower for the rest of the year.
+- One entry per event key. `since` is the earliest start among its in-flower records.
+- Sorted by `since`, then name, and capped at 12.
+- A record with an end date in the future keeps its plant listed until then. That is accepted.
+
 **GDD sums**
 - `values[year]` is `calculateGDDFromDaily` over 1 January up to and including the date, at the region centroid.
   It is `null` when the date is after today (Irish date), isn't a real date in that year, or isn't in the archive yet.
@@ -115,6 +150,19 @@ Live URL: `https://www.hivecraic.com/api/embed/phenology`. The TCBC owner sets
 - When the current year is requested, the response sends `Cache-Control: public, s-maxage=21600, stale-while-revalidate=86400`.
 - When only past years are requested, it sends `public, s-maxage=2592000`.
 - Open-Meteo responses sit in Next's data cache. That is 6 h for the current year and 30 days for past years, shared with `/api/embed/gdd-archive`.
+
+### Sign-up source (phase 2)
+
+tcbc.ie's "Try HiveCraic" link is `/login?signup=true&ref=tcbc`. The login page accepts `ref` only when, lower-cased,
+it matches `^[a-z0-9_-]{1,32}$` (`signupSource`), and otherwise ignores it. Without a `ref`, nothing changes.
+
+- **Email sign-up:** `signup_source: <ref>` goes into `options.data` of `supabase.auth.signUp`, next to `full_name`.
+- **Google:** `&ref=<ref>` is added to the callback URL. After `exchangeCodeForSession`, `/auth/callback` calls
+  `supabase.auth.updateUser({ data: { signup_source } })` only when the `ref` is valid, the account was created less than
+  10 minutes ago, and it has no `signup_source` yet. Any error there is ignored, so it never blocks sign-in.
+- The privacy policy mentions this under Account Information.
+- To count sign-ups from tcbc.ie:
+  `select count(*) from auth.users where raw_user_meta_data->>'signup_source' = 'tcbc';`
 
 ## 4. Edge Cases & Risks
 
@@ -137,3 +185,4 @@ Live URL: `https://www.hivecraic.com/api/embed/phenology`. The TCBC owner sets
 3. `src/lib/phenology-feed.ts` builders.
 4. `/api/embed/phenology` route.
 5. Tests and docs (this file, plus a pointer in `tcbc-wordpress-research-widget.md`).
+6. Phase 2 (06/12/2026): contributors view and key, `flowering_now`, sign-up source, privacy line.

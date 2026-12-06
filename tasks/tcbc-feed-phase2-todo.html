@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>tcbc.ie feed, phase 2: contributors, flowering now, sign-up source</title>
+</head>
+<body>
+<h1>tcbc.ie feed, phase 2</h1>
+<p><strong>Date:</strong> 06/12/2026 · <strong>Status:</strong> Handover brief ready · Brief and deliverables (D1–D8): <code>docs/features/tcbc-feed-phase2-plan.md</code></p>
+
+<h2>Objective</h2>
+<p>Show on tcbc.ie how many observations and beekeepers are behind the Galway tables and which plants are in flower
+now, and count the sign-ups that come from tcbc.ie.</p>
+
+<h2>Todo</h2>
+<h3>HiveCraic</h3>
+<ul>
+<li>[x] Contributors view <code>public_galway_gdd_contributors</code> (per year: observations; beekeepers only when ≥ 5): migration file, applied through the HiveCraic Supabase MCP after approval</li>
+<li>[x] Feed: <code>contributors</code> per requested year (omitted if the view cannot be read)</li>
+<li>[x] Feed: <code>flowering_now</code> (current year, started, end today or later, or no end and started within 42 days; at most 12)</li>
+<li>[x] Feed tests updated for the two keys (run by you)</li>
+<li>[x] Login page: <code>ref</code> read and validated; email sign-up stores <code>signup_source</code></li>
+<li>[x] Google sign-up: <code>ref</code> through the callback; set only on accounts created in the last 10 minutes</li>
+<li>[x] Privacy policy: one line on the sign-up source, “Last updated” date</li>
+<li>[x] Docs: <code>tcbc-phenology-feed.md</code> (response keys, privacy rule)</li>
+<li>[x] You test the build and the tests; commit; push when you say so (pushed: not yet)</li>
+</ul>
+<h3>tcbc.ie (its own repo and rules)</h3>
+<ul>
+<li>[ ] Feed parser accepts <code>contributors</code> and <code>flowering_now</code></li>
+<li>[ ] Tables: “N observations from M beekeepers using HiveCraic” (M only when given); “Flowering now around Galway: …” (hidden when empty or on the fallback data)</li>
+<li>[ ] “Try HiveCraic” buttons: <code>&amp;ref=tcbc</code> (content migration)</li>
+<li>[ ] Feed brief updated; build, visual comparison, tests; apply and push when you say so</li>
+</ul>
+
+<h2>Review</h2>
+<h3>Changes</h3>
+<ul>
+<li><strong>Database:</strong> <code>public_galway_gdd_contributors</code> applied through the Supabase MCP and recorded as
+<code>supabase/migrations/20261206100000_public_galway_gdd_contributors.sql</code>. Same bounding box as the live
+<code>public_galway_gdd</code> (checked), not <code>security_invoker</code>.</li>
+<li><strong>Feed:</strong> <code>contributorsViewName</code> on the Galway region; the route reads it in parallel and adds
+<code>contributors</code> (left out on failure); <code>buildFloweringNow</code> in <code>src/lib/phenology-feed.ts</code>
+gives <code>flowering_now</code>. The colony test is shared with <code>buildEvents</code>.</li>
+<li><strong>Sign-up source:</strong> <code>src/lib/signup-source.ts</code> (one <code>ref</code> check), login page
+(<code>signup_source</code> in <code>options.data</code>, <code>&amp;ref=</code> on the Google callback URL), callback
+(<code>updateUser</code> for a new account, created under 10 minutes ago, with no source yet; errors ignored).</li>
+<li><strong>Privacy:</strong> the sentence under Account Information; “Last updated: December 2026”.</li>
+<li><strong>Tests:</strong> 4 new cases in <code>tests/api/embed-phenology.test.ts</code> (contributors, contributors failure,
+the flowering rule cases, the 12 cap and past years); existing cases unchanged.</li>
+<li><strong>Docs:</strong> <code>docs/features/tcbc-phenology-feed.md</code>: response keys, the 42-day rule, the ≥ 5 rule, the sign-up source.</li>
+</ul>
+<h3>Verification queries (06/12/2026)</h3>
+<ul>
+<li>Rows: <code>2025 | 33 | null</code>, <code>2026 | 43 | null</code> (equal to the <code>public_galway_gdd</code> row counts).</li>
+<li>Privileges: <code>anon_select = true</code>, <code>auth_select = false</code> (anon INSERT = false).</li>
+<li>Columns: <code>year, observations, beekeepers</code>.</li>
+</ul>
+<h3>Differences from the brief</h3>
+<ul>
+<li>The REVOKE also names <code>anon</code> before the GRANT, so anon keeps SELECT only (Supabase’s default privileges
+would otherwise also give it INSERT, UPDATE and so on on the new view).</li>
+<li>New helper file <code>src/lib/signup-source.ts</code> so the login page and callback share one pattern.</li>
+</ul>
+<p>Build and tests: passed (run by the owner, 06/12/2026). Commits: <code>c65d4bce</code> (view and feed), <code>b8490d7e</code> (sign-up source and privacy), and the docs commit that contains this file.</p>
+</body>
+</html>
