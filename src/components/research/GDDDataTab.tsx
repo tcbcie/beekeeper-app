@@ -966,13 +966,13 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
             </div>
 
             {/* Vegetation Filter */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 max-w-full">
               <label htmlFor={`${filterId}-vegetation`} className="block text-sm text-text-secondary">Vegetation</label>
               <select
                 id={`${filterId}-vegetation`}
                 value={selectedVegetation}
                 onChange={(e) => setSelectedVegetation(e.target.value)}
-                className="min-h-12 px-3 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
+                className="min-h-12 max-w-full px-3 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               >
                 <option value="">All vegetation</option>
                 {vegetationTypes.map(veg => (
@@ -982,13 +982,13 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
             </div>
 
             {/* Apiary Filter */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 max-w-full">
               <label htmlFor={`${filterId}-apiary`} className="block text-sm text-text-secondary">Apiary</label>
               <select
                 id={`${filterId}-apiary`}
                 value={selectedApiary}
                 onChange={(e) => setSelectedApiary(e.target.value)}
-                className="min-h-12 px-3 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
+                className="min-h-12 max-w-full px-3 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               >
                 <option value="">All apiaries</option>
                 {apiaries.map(api => (

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>GDD filter dropdowns stay inside the filter panel</title>
+</head>
+<body>
+<h1>GDD filter dropdowns stay inside the filter panel</h1>
+<p><strong>Date:</strong> 06/12/2026 · Brief and deliverables (D1–D6): <code>docs/features/gdd-filter-dropdown-overflow-fix-plan.md</code></p>
+
+<h2>Root cause</h2>
+<p>A <code>&lt;select&gt;</code> is as wide as its longest option (405 px for “Common Honeysuckle (Lonicera periclymenum)”).
+Neither the select nor its flex-item wrapper had a maximum width, so on a 390 px phone it overflowed the 332 px filter row
+and widened the page to 434 px. Fixed with <code>max-w-full</code> on both.</p>
+
+<h2>Todo</h2>
+<ul>
+<li>[x] <code>GDDDataTab.tsx</code>: <code>max-w-full</code> on the Vegetation and Apiary wrappers and selects</li>
+<li>[x] <code>PublicGDDTab.tsx</code>: the same for Vegetation</li>
+<li>[x] <code>docs/features/gdd-data.md</code>: dropdowns fit the screen, long names shortened in the closed box</li>
+<li>[x] You check on a phone and desktop (light and dark), run the build and tests; commit; push when you say so (pushed: not yet)</li>
+</ul>
+
+<h2>Review</h2>
+<ul>
+<li>Six class additions (three wrappers, three selects); nothing else changed.</li>
+<li>Before deploying, the same <code>max-width: 100%</code> was applied to the live embed in a headless browser:
+at 390 px the select went from 405 px to 332 px (right edge 361 px, panel edge 378 px) and the page width from 434 px to
+390 px (<code>scrollWidth</code> = viewport, no sideways scrolling). At 1280 px the select stayed 405 px.</li>
+<li>No differences from the brief.</li>
+</ul>
+<p>Build, tests and the phone/desktop check (light and dark): passed (owner, 06/12/2026).</p>
+</body>
+</html>

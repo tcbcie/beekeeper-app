@@ -44,6 +44,9 @@ A "GDD Data" tab in the Research section that displays Growing Degree Day record
   research embed (`/embed/research/<region>`). The dropdown labels are tied to their selects (`htmlFor`/`id` from
   `useId()`), and "Years (compare)" and "Period" name their chip groups (`role="group"`, `aria-labelledby`), so screen
   readers announce each filter by name. See `gdd-filter-labels-fix-plan.md` (06/12/2026).
+- **Dropdown width**: the dropdowns are never wider than the filter row (`max-w-full` on the select and its wrapper),
+  so on a phone they stay inside the panel and the page does not scroll sideways. A long chosen name is shortened in
+  the closed box; the open list shows every name in full. See `gdd-filter-dropdown-overflow-fix-plan.md` (06/12/2026).
 
 ## GDD Calculation
 
