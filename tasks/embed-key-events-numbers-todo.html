@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Numbered key event lines on the public research embed</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  pre { background: #f5f7f5; border: 1px solid #d8e3da; padding: .8rem; border-radius: 6px; line-height: 1.35; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+  .b { display: inline-block; min-width: 24px; text-align: center; padding: 2px 5px; border-radius: 4px; color: #fff; font: bold 13px system-ui; }
+  .q { background: #fff8e6; border-left: 4px solid #d99a1e; padding: .5rem .8rem; }
+</style>
+</head>
+<body>
+<h1>Numbered key event lines on the public research embed</h1>
+<p>Brief: <code>docs/features/embed-key-events-numbers-plan.md</code>. This plan follows it and keeps to its scope.</p>
+
+<h2>Checked before planning</h2>
+<ul>
+  <li><code>chartjs-plugin-annotation</code> 3.1 line labels support <code>rotation</code>, <code>position: 'start'</code>, <code>yAdjust</code>, <code>borderRadius</code> and <code>padding</code>, so brief 3.2 works as written.</li>
+  <li>The x-axis has 53 weekly ticks (day 1, 8 &hellip; 365).</li>
+  <li>Today's view gives 11 entries after merging. Two share 19 April (First Swarm, First drones seen).</li>
+  <li>The brief expects badge 6 = First Swarm. The list is sorted by date only today, so same-day events have no fixed order. I'll add a tiebreak by name (<code>localeCompare</code>, case-insensitive), which gives 5 = First drones seen, 6 = First Swarm. Sorting by year first, then date, then name, gives the order the brief describes.</li>
+</ul>
+
+<h2>Helper (<code>src/lib/key-event-annotations.ts</code>)</h2>
+<ul>
+  <li>New optional 4th parameter <code>options?: { labels?: 'names' | 'numbers'; minLabelGapTicks?: number }</code>. The default (<code>'names'</code>) runs exactly today's code, so <code>KeyEventsOverlay</code> is unchanged.</li>
+  <li><code>'numbers'</code>:
+    <ul>
+      <li>the number is the event's position in the array passed in (+1), so it always matches the list</li>
+      <li>every event gets its own dashed line</li>
+      <li>the label is the number, <code>rotation: 0</code>, <code>position: 'start'</code>, bold 13 px white, padding 3&times;5, <code>borderRadius: 4</code></li>
+      <li><strong>stacking:</strong> each label takes the lowest row whose last label is at least <code>minLabelGapTicks</code> ticks to its left (default 3). <code>yAdjust = row * 22</code>, no <code>xAdjust</code>.</li>
+    </ul></li>
+</ul>
+
+<h2>Embed (<code>PublicGDDTab.tsx</code>)</h2>
+<ul>
+  <li><strong>Gap from the real chart width:</strong> a small inline Chart.js plugin reads <code>chartArea.width / labels.length</code> after each layout, so it re-runs on resize, and stores <code>Math.max(1, Math.ceil(26 / pxPerTick))</code>. It only updates state when the value changes, so it can't loop. That gives about 7 ticks at 390 px and about 3 in the 760 px column.</li>
+  <li>Calls <code>buildEventAnnotations(visibleEvents, &hellip;, { labels: 'numbers', minLabelGapTicks })</code>.</li>
+  <li><strong>List:</strong> <code>&lt;ul&gt;</code> becomes <code>&lt;ol&gt;</code>. The colour dot becomes a number badge (at least 24 px wide, bold white, year colour, <code>aria-hidden="true"</code>). Name, date and heading are unchanged.</li>
+</ul>
+<pre>
+ Events shared by Galway beekeepers
+  [1] First Brood                 27 January 2026
+  [2] First Pollen Collected      31 January 2026
+  ...
+  [5] First drones seen           19 April 2026
+  [6] First Swarm                 19 April 2026
+</pre>
+
+<div class="q">
+<h2>Badge colour (contrast): decided 07/12/2026, option 1, solid line colour</h2>
+<p>The brief says "white text on the year colour". The year colours come from inline chart colours, so the <code>globals.css</code> white-text correction doesn't reach them. Measured with white text:</p>
+<table>
+  <tr><th>Year colour</th><th>Label fill (80% opacity, the app's name labels)</th><th>Solid line colour</th></tr>
+  <tr><td>Green (oldest selected year)</td><td>1.95:1 <span class="b" style="background:rgba(34,197,94,.8)">6</span></td><td>3.3:1 <span class="b" style="background:rgb(22,163,74)">6</span></td></tr>
+  <tr><td>Orange (2026 with the default years)</td><td>2.31:1 <span class="b" style="background:rgba(249,115,22,.8)">6</span></td><td>3.56:1 <span class="b" style="background:rgb(234,88,12)">6</span></td></tr>
+  <tr><td>Blue / purple / pink</td><td>2.8&ndash;3.0:1</td><td>4.6&ndash;5.4:1</td></tr>
+</table>
+<ol>
+  <li><strong>Recommended, within the brief:</strong> fill the badges (chart and list) with the <strong>solid line colour</strong>, so each badge also matches its line. That is much better than the label fill, but green and orange stay below 4.5:1 for 13 px bold.</li>
+  <li><strong>Darker badges:</strong> a darker shade of each year colour for the badges only (e.g. green-800 and orange-800, about 7:1). The lines keep their colours. It reads best, but the badge is a shade darker than its line.</li>
+</ol>
+</div>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Helper option (default unchanged)</li>
+  <li class="done">Embed: tiebreak sort, measured gap, numbered labels, numbered <code>&lt;ol&gt;</code> with badges</li>
+  <li class="done">Docs: <code>tcbc-wordpress-research-widget.md</code> key events section; brief status</li>
+  <li class="done">You: build and tests; embed with Events on at 1280 px and 390 px, light and dark (D1&ndash;D3); app chart still shows names (D4)</li>
+  <li>Commit (no Co-Authored-By); push when you say</li>
+  <li class="done">Review section and the section 7 report</li>
+</ul>
+
+<h2>Review</h2>
+<h3>Changes</h3>
+<ul>
+  <li><code>src/lib/key-event-annotations.ts</code>: <code>EventAnnotationOptions</code>; <code>labels: 'numbers'</code> goes to <code>buildNumberedAnnotations</code>; the names path is unchanged (tick maths moved into <code>eventTickIndex</code>, same result); <code>eventYearColour()</code> shared with the list.</li>
+  <li><code>src/components/embed/PublicGDDTab.tsx</code>: same-day tiebreak by name; <code>eventLabelGap</code> plugin measures the gap; numbered annotations; <code>&lt;ol&gt;</code> with number badges.</li>
+  <li>Docs: the key events section of <code>tcbc-wordpress-research-widget.md</code>; brief status.</li>
+</ul>
+<h3>Check with today's 11 events (helper run locally)</h3>
+<pre>
+order: 1 First Brood, 2 First Pollen Collected, 3 First capped drone brood, 4 Honey Supers On,
+       5 First drones seen, 6 First Swarm, 7 First capped Swarmcell,
+       8 First hatched Virgin Queen from Rearing Batch, 9 First mated Queen, 10 Main Flow End, 11 Honey Supers Off
+gap 3 (760 px column): 11 lines, 4 rows      gap 7 (phone): 11 lines, 6 rows
+names mode (app): first label "First Brood"   (unchanged)
+</pre>
+<p><code>npm run typecheck</code> is clean. ESLint shows only the four known <code>set-state-in-effect</code> warnings.</p>
+<h3>Differs from the brief</h3>
+<ul>
+  <li><strong>Chart numbers are 14 px, not 13 px:</strong> the project's 14 px text floor (<code>mobile-screen</code>, <code>ui</code>). Two digits still fit the 26 px badge width the gap is based on.</li>
+  <li><strong>Stacking checks every badge in a row</strong>, not only the last: the same for one year; with several years the list starts again in January, where "last label to the left" would drop every later-year badge a row.</li>
+  <li><strong>Same-day tiebreak by name</strong>, so numbers are stable (gives 6 = First Swarm as D3 expects).</li>
+  <li><strong>Badge colour:</strong> the solid line colour (owner's choice, 07/12/2026). White on green 3.3:1 and orange 3.56:1 stays below 4.5:1.</li>
+</ul>
+<p><strong>Your checks (07/12/2026):</strong> build and tests pass, and the embed (Events on) and app checks are fine.</p>
+</body>
+</html>

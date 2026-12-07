@@ -48,12 +48,13 @@ import {
   Title,
   Tooltip,
   Legend,
+  type Plugin,
 } from 'chart.js'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { themeChartOptions, isDarkMode } from '@/lib/chart-theme'
 import annotationPlugin from 'chartjs-plugin-annotation'
 import { Bar, Line } from 'react-chartjs-2'
-import { buildEventAnnotations, type EventMarker } from '@/lib/key-event-annotations'
+import { buildEventAnnotations, eventYearColour, type EventMarker } from '@/lib/key-event-annotations'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend, ChartDataLabels, annotationPlugin)
 
@@ -199,7 +200,10 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
             earliest.set(key, { event_date: row.event_date, year: row.year, type: row.event_type })
           }
         }
-        setSharedEvents([...earliest.values()].sort((a, b) => a.event_date.localeCompare(b.event_date)))
+        // By date (earlier years first); same-day events by name, so their numbers never swap between loads
+        setSharedEvents([...earliest.values()].sort((a, b) =>
+          a.event_date.localeCompare(b.event_date) || a.type.localeCompare(b.type, 'en-GB', { sensitivity: 'base' })
+        ))
       } catch (err) {
         if (cancelled) return
         console.error('Error fetching shared key events:', err)
@@ -599,9 +603,23 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
     () => (keyEventsView ? sharedEvents.filter(e => selectedAccumulationYears.includes(e.year)) : []),
     [keyEventsView, sharedEvents, selectedAccumulationYears]
   )
+  // How many weekly ticks a 26 px number badge needs at the chart's current width (about 7 on a phone, 3 in
+  // tcbc.ie's 760 px column), measured after each layout so it follows resizes. Only a change updates state.
+  const [labelGapTicks, setLabelGapTicks] = useState(3)
+  const labelGapPlugin = useMemo<Plugin<'line'>>(() => ({
+    id: 'eventLabelGap',
+    afterLayout: (chart) => {
+      const tickCount = chart.data.labels?.length ?? 0
+      const width = chart.chartArea?.width ?? 0
+      if (tickCount === 0 || width <= 0) return
+      const gap = Math.max(1, Math.ceil(26 / (width / tickCount)))
+      setLabelGapTicks(prev => (prev === gap ? prev : gap))
+    },
+  }), [])
+  // Lines carry numbers (the list under the chart names them): full names overlapped in spring and were unreadable on a phone
   const eventAnnotations = useMemo(
-    () => buildEventAnnotations(visibleEvents, selectedAccumulationYears, eventYearOrder),
-    [visibleEvents, selectedAccumulationYears, eventYearOrder]
+    () => buildEventAnnotations(visibleEvents, selectedAccumulationYears, eventYearOrder, { labels: 'numbers', minLabelGapTicks: labelGapTicks }),
+    [visibleEvents, selectedAccumulationYears, eventYearOrder, labelGapTicks]
   )
   const eventsOn = showEvents && visibleEvents.length > 0
 
@@ -933,7 +951,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                 </div>
               ) : (
                 <div className="h-80">
-                  <Line data={accumulationChartData} options={accumulationChartOptions} />
+                  <Line data={accumulationChartData} options={accumulationChartOptions} plugins={[labelGapPlugin]} />
                 </div>
               )}
               <div className="mt-3 text-center">
@@ -946,19 +964,22 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
               {eventsOn && (
                 <div className="mt-4 pt-4 border-t border-border">
                   <h3 className="text-base font-medium text-foreground mb-2">Events shared by {regionLabel} beekeepers</h3>
-                  <ul className="space-y-1">
-                    {visibleEvents.map(evt => {
-                      const yearIdx = eventYearOrder.indexOf(evt.year)
-                      const colour = YEAR_COLORS[yearIdx >= 0 ? yearIdx % YEAR_COLORS.length : 0].border
-                      return (
-                        <li key={`${evt.type}|${evt.year}`} className="flex items-center gap-2 text-sm">
-                          <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: colour }} />
-                          <span className="font-medium text-foreground">{evt.type}</span>
-                          <span className="text-text-secondary tabular-nums">{formatEventDate(evt.event_date)}</span>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                  <ol className="space-y-1">
+                    {visibleEvents.map((evt, i) => (
+                      <li key={`${evt.type}|${evt.year}`} className="flex items-center gap-2 text-sm">
+                        {/* Matches the number on the event's line; the <ol> gives screen readers the number */}
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex min-w-6 shrink-0 items-center justify-center rounded px-1.5 py-0.5 text-sm font-bold text-white tabular-nums"
+                          style={{ backgroundColor: eventYearColour(evt.year, eventYearOrder) }}
+                        >
+                          {i + 1}
+                        </span>
+                        <span className="font-medium text-foreground">{evt.type}</span>
+                        <span className="text-text-secondary tabular-nums">{formatEventDate(evt.event_date)}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               )}
             </>

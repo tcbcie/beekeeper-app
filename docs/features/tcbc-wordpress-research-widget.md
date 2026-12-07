@@ -331,10 +331,19 @@ In `PublicGDDTab` (regions listed in its `KEY_EVENTS_VIEWS`, Galway only):
 - **Merge:** one entry per event type and year, at the earliest shared date, so several sharers add no extra lines.
 - **Events** button next to **Temp** on the Accumulation chart (48 px, amber when on), off by default and shown only
   when the selected years have a shared event. Nothing shared yet means no button; that is expected.
-- When on, the chart draws one dashed line per entry with `buildEventAnnotations` (`src/lib/key-event-annotations.ts`,
-  the same lines, colours and 14 px labels as the app). Colours follow the years the chart actually drew.
-- Under the chart, a read-only list "Events shared by Galway beekeepers": year colour dot, event type, date
-  ("12 May 2026"). It adds height only while Events is on; the height reporter sends it on as usual.
+- When on, the chart draws one dashed line per entry with `buildEventAnnotations` (`src/lib/key-event-annotations.ts`)
+  in the year's colour. Colours follow the years the chart actually drew.
+- **Numbered lines** (since 07/12/2026, `embed-key-events-numbers-plan.md`): the embed calls the helper with
+  `{ labels: 'numbers', minLabelGapTicks }`, so each line carries a number (1, 2, 3 … in list order: by date, earlier
+  years first, same-day events by name), not its name. Full names overlapped in spring and were unreadable on a phone.
+  The numbers are upright bold 14 px badges at the top of the chart, on the line's solid colour. They stack into rows
+  22 px apart: each takes the lowest row where every badge is at least `minLabelGapTicks` weekly ticks away.
+  `minLabelGapTicks` = ticks a 26 px badge needs at the chart's current width, measured after each layout by a small
+  Chart.js plugin (`eventLabelGap`): about 7 on a phone, 3 in tcbc.ie's 760 px column. The signed-in GDD Data chart
+  keeps its name labels (the helper's default).
+- Under the chart, a read-only numbered list (`<ol>`) "Events shared by Galway beekeepers": a number badge matching
+  the line (year colour, at least 24 px wide, `aria-hidden`, as the `<ol>` gives screen readers the number), event
+  type, date ("12 May 2026"). It adds height only while Events is on; the height reporter sends it on as usual.
 - Events are not on the Phenology chart or in the phenology feed.
 
 ## Files

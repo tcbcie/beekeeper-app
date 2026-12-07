@@ -17,6 +17,24 @@ export interface EventMarker {
   type: string
 }
 
+export interface EventAnnotationOptions {
+  /** 'names' (default): each line labelled with its event type. 'numbers': labelled 1, 2, 3 … in array order. */
+  labels?: 'names' | 'numbers'
+  /** Numbers only: the fewest ticks between two labels in the same row before the later one drops a row (default 3). */
+  minLabelGapTicks?: number
+}
+
+/** Index of the x-axis tick nearest an event's date (ticks are day 1, 8, 15, ... step 7). */
+function eventTickIndex(eventDateStr: string) {
+  // Parse manually to avoid UTC-vs-local timezone mismatch
+  const [y, m, d] = eventDateStr.split('-').map(Number)
+  const eventDate = new Date(y, m - 1, d)
+  const dayOfYear = Math.floor(
+    (eventDate.getTime() - new Date(y, 0, 0).getTime()) / 86400000
+  )
+  return Math.round((dayOfYear - 1) / 7)
+}
+
 /**
  * Builds Chart.js annotation objects for key events.
  * The accumulation x-axis uses category indices where each index = dayNumber (1, 8, 15, ... step 7).
@@ -24,8 +42,13 @@ export interface EventMarker {
 export function buildEventAnnotations(
   events: EventMarker[],
   selectedYears: number[],
-  chartYearOrder: number[]
+  chartYearOrder: number[],
+  options?: EventAnnotationOptions
 ) {
+  if (options?.labels === 'numbers') {
+    return buildNumberedAnnotations(events, selectedYears, chartYearOrder, options.minLabelGapTicks ?? 3)
+  }
+
   const annotations: Record<string, object> = {}
   // Track how many labels land on each tick so overlapping ones can be offset
   const tickLabelCounts: Record<number, number> = {}
@@ -33,14 +56,7 @@ export function buildEventAnnotations(
   events.forEach((evt, i) => {
     if (!selectedYears.includes(evt.year)) return
 
-    // Parse manually to avoid UTC-vs-local timezone mismatch
-    const [y, m, d] = evt.event_date.split('-').map(Number)
-    const eventDate = new Date(y, m - 1, d)
-    const dayOfYear = Math.floor(
-      (eventDate.getTime() - new Date(y, 0, 0).getTime()) / 86400000
-    )
-    // Map to nearest x-axis tick index (ticks are day 1, 8, 15, ... step 7)
-    const tickIndex = Math.round((dayOfYear - 1) / 7)
+    const tickIndex = eventTickIndex(evt.event_date)
 
     // Offset overlapping labels at the same tick
     const countAtTick = tickLabelCounts[tickIndex] || 0
@@ -72,4 +88,65 @@ export function buildEventAnnotations(
   })
 
   return annotations
+}
+
+/**
+ * Numbered labels (public research embed): event n in the array is labelled "n", so a list in the same order can
+ * name it. Every event gets its own line. Labels sit upright at the top of the chart and stack downwards so none
+ * overlap: each takes the lowest row where every label already placed is at least minLabelGapTicks ticks away
+ * (for dates in order this is "the row's last label is far enough to the left"; with several years the list
+ * starts again in January, so the whole row is checked).
+ */
+function buildNumberedAnnotations(
+  events: EventMarker[],
+  selectedYears: number[],
+  chartYearOrder: number[],
+  minLabelGapTicks: number
+) {
+  const annotations: Record<string, object> = {}
+  // The ticks of the labels placed in each row (row 0 is the top)
+  const rows: number[][] = []
+  const gap = Math.max(1, minLabelGapTicks)
+
+  events.forEach((evt, i) => {
+    if (!selectedYears.includes(evt.year)) return
+
+    const tickIndex = eventTickIndex(evt.event_date)
+    let row = rows.findIndex(ticks => ticks.every(t => Math.abs(tickIndex - t) >= gap))
+    if (row === -1) row = rows.push([]) - 1
+    rows[row].push(tickIndex)
+
+    // The line's own (solid) colour, so the badge matches its line and reads better than the translucent fill
+    const colour = eventYearColour(evt.year, chartYearOrder)
+
+    annotations[`event_${i}`] = {
+      type: 'line' as const,
+      xMin: tickIndex,
+      xMax: tickIndex,
+      borderColor: colour,
+      borderWidth: 1.5,
+      borderDash: [4, 4],
+      label: {
+        display: true,
+        content: String(i + 1),
+        position: 'start' as const,
+        rotation: 0,
+        backgroundColor: colour,
+        color: '#fff',
+        // 14px: the app's text floor (the brief's 13px is below it); two digits still fit the 26px badge width
+        font: { size: 14, weight: 'bold' as const },
+        padding: { top: 3, bottom: 3, left: 5, right: 5 },
+        borderRadius: 4,
+        yAdjust: row * 22,
+      },
+    }
+  })
+
+  return annotations
+}
+
+/** A year's colour (solid), for anything that must match its event lines, e.g. the embed's numbered list badges. */
+export function eventYearColour(year: number, chartYearOrder: number[]) {
+  const yearIdx = chartYearOrder.indexOf(year)
+  return YEAR_COLORS[yearIdx >= 0 ? yearIdx % YEAR_COLORS.length : 0].border
 }
