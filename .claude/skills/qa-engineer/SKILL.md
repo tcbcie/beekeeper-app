@@ -60,7 +60,10 @@ user to test it in the browser instead):
 
 - `npm run typecheck` — must be clean. CI blocks on it and there are no known pre-existing errors,
   so treat any error as new.
-- `npx eslint <changed files>` — must be clean (CI lints the whole project with `npm run lint`).
+- `npx eslint <changed files>` — no new errors or warnings on the lines you changed (CI lints the whole project
+  with `npm run lint`). Known pre-existing warnings to leave alone unless the task is about them:
+  `react-hooks/set-state-in-effect` in the data-loading effects of `src/components/embed/PublicGDDTab.tsx` and
+  `src/components/research/KeyEventsOverlay.tsx`. Compare against `git stash` if unsure whether a warning is new.
 - **Never run any tests** (full suite or single files); prompt the user to run them.
 
 ## Project conventions
@@ -69,8 +72,10 @@ user to test it in the browser instead):
 - Respect the audience: users are 50+ with reduced eyesight — keep accessibility (large targets, high
   contrast, readable minimum font sizes) in scope when auditing UI.
 - All Supabase queries must respect RLS and be user-scoped.
-- Check the recurring project rules held in the memory index, especially: `firstOf()` for to-one
-  embeds, `useSubmitLock` on create/save buttons, `getTeamAccess()` for team access, and
-  `.select('id')` plus a 0-row check on updates/deletes that RLS can silently block.
+- Check these recurring project rules (this list is the source; there is no separate memory index):
+  - `firstOf()` (`src/lib/embed.ts`) for to-one embeds, never `x?.[0]` or a hand-written array/object check
+  - `useSubmitLock` (`src/hooks/useSubmitLock.ts`) on create/save buttons; a `saving` state flag alone lets a double tap through
+  - `getTeamAccess()` (`src/lib/team-access.ts`) for team access, never `team_members`/`team_apiaries` directly
+  - `.select('id')` plus a 0-row check on updates/deletes that RLS can silently block, so the UI never claims a change that did not happen
 - When committing fixes: clear messages, logical grouping, and **do not** add a
   `Co-Authored-By: Claude` line.
