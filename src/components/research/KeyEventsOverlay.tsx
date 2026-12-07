@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useId } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchDropdownValues } from '@/lib/dropdown-values'
 import { CalendarDays, Plus, Pencil, Trash2, Loader2, X } from 'lucide-react'
@@ -8,6 +8,8 @@ import { useToast } from '@/components/ui/Toast'
 import { useConfirm } from '@/components/ui/ConfirmDialog'
 import CheckboxInput from '@/components/ui/CheckboxInput'
 import { buildEventAnnotations } from '@/lib/key-event-annotations'
+import { useSubmitLock } from '@/hooks/useSubmitLock'
+import { firstOf } from '@/lib/embed'
 
 export interface KeyEvent {
   id: string
@@ -34,10 +36,9 @@ interface KeyEventsOverlayProps {
   chartYearOrder: number[]
 }
 
-/** The event's type name from the joined dropdown value (object or one-item array), or the fallback. */
+/** The event's type name from the joined dropdown value (a to-one embed), or the fallback. */
 function eventTypeName(evt: KeyEvent, fallback: string) {
-  if (Array.isArray(evt.dropdown_values)) return evt.dropdown_values[0]?.value ?? fallback
-  return evt.dropdown_values?.value ?? fallback
+  return firstOf(evt.dropdown_values)?.value ?? fallback
 }
 
 export function useKeyEvents({
@@ -51,7 +52,9 @@ export function useKeyEvents({
   const [events, setEvents] = useState<KeyEvent[]>([])
   const [eventTypes, setEventTypes] = useState<EventTypeOption[]>([])
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  // One save at a time: a double tap must not record the event twice (a state flag alone can't stop it)
+  const { submitting: saving, run } = useSubmitLock()
+  const shareId = useId()
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   // Form state
@@ -146,15 +149,16 @@ export function useKeyEvents({
     setShowForm(true)
   }
 
-  const handleSave = async () => {
+  const handleSave = () => run(saveEvent)
+
+  const saveEvent = async () => {
     if (!eventDate || !eventTypeId || !apiaryId) return
 
-    setSaving(true)
     try {
       const year = parseInt(eventDate.split('-')[0], 10)
 
       if (editingId) {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('key_events')
           .update({
             event_type_id: eventTypeId,
@@ -164,10 +168,18 @@ export function useKeyEvents({
             is_shared: isShared,
           })
           .eq('id', editingId)
+          .select('id')
 
         if (error) {
           toast.error('Failed to update event')
           console.error(error.message)
+          return
+        }
+        // RLS or a delete elsewhere can match no row without an error: never claim an update
+        // (or a change to sharing) that did not happen
+        if (!data || data.length === 0) {
+          toast.error('Event not updated: it may have been deleted. Refresh and try again.')
+          fetchEvents()
           return
         }
 
@@ -199,8 +211,6 @@ export function useKeyEvents({
     } catch (err) {
       console.error('Failed to save key event:', err)
       toast.error('Failed to save event')
-    } finally {
-      setSaving(false)
     }
   }
 
@@ -217,13 +227,20 @@ export function useKeyEvents({
     setDeletingId(id)
 
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('key_events')
         .delete()
         .eq('id', id)
+        .select('id')
 
       if (error) {
         toast.error('Failed to delete event')
+        return
+      }
+      // RLS can block a delete without an error: never claim one that did not happen
+      if (!data || data.length === 0) {
+        toast.error('Event not deleted. Refresh and try again.')
+        fetchEvents()
         return
       }
 
@@ -301,17 +318,17 @@ export function useKeyEvents({
               />
             </div>
             {/* Opt-in, per event: the whole row is the tap area (48px) */}
-            <label htmlFor="key-event-share" className="basis-full flex items-start gap-3 min-h-12 py-2 cursor-pointer">
+            <label htmlFor={shareId} className="basis-full flex items-start gap-3 min-h-12 py-2 cursor-pointer">
               <CheckboxInput
-                id="key-event-share"
+                id={shareId}
                 checked={isShared}
                 onChange={(e) => setIsShared(e.target.checked)}
-                aria-describedby="key-event-share-help"
+                aria-describedby={`${shareId}-help`}
                 className="mt-0.5 shrink-0"
               />
               <span>
                 <span className="block text-base font-medium text-foreground">Share on public research pages</span>
-                <span id="key-event-share-help" className="block text-sm text-text-secondary">
+                <span id={`${shareId}-help`} className="block text-sm text-text-secondary">
                   The event type and date appear on HiveCraic&apos;s public pages for your region, such as on tcbc.ie. Your notes, name and apiary are never shown.
                 </span>
               </span>
