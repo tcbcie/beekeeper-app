@@ -234,7 +234,7 @@ export default function SubmitColonyPage() {
           <div className="flex gap-4 justify-center">
             <Button
               onClick={resetForm}
-              className="px-6 py-2 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium min-h-[48px]"
+              className="px-6 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium min-h-[48px]"
             >
               Submit Another
             </Button>
@@ -410,7 +410,7 @@ export default function SubmitColonyPage() {
                     <Button
                       type="button"
                       onClick={handleRemoveLocationImage}
-                      className="absolute -top-2 -right-2 flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                      className="absolute -top-2 -right-2 flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center bg-red-700 text-white rounded-full p-1 hover:bg-red-800"
                     >
                       <X size={14} />
                     </Button>
@@ -447,7 +447,7 @@ export default function SubmitColonyPage() {
                     <Button
                       type="button"
                       onClick={handleRemoveColonyImage}
-                      className="absolute -top-2 -right-2 flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                      className="absolute -top-2 -right-2 flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center bg-red-700 text-white rounded-full p-1 hover:bg-red-800"
                     >
                       <X size={14} />
                     </Button>
@@ -472,7 +472,7 @@ export default function SubmitColonyPage() {
             <Button
               type="submit"
               disabled={submitting || locationUploading || colonyUploading}
-              className="flex-1 px-6 py-3 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium min-h-[48px] disabled:opacity-50"
+              className="flex-1 px-6 py-3 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium min-h-[48px] disabled:opacity-50"
             >
               {submitting || locationUploading || colonyUploading ? 'Submitting...' : 'Submit Sighting'}
             </Button>

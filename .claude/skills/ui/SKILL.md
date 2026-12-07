@@ -46,6 +46,8 @@ Use the semantic classes. They switch automatically under `.dark`, so **never wr
 **Toggle pills that turn a colour when on** (chart toggles such as Temp and Events) use the `-700` shade with white
 text, e.g. `bg-amber-700 text-white`, `bg-red-700 text-white`. White on `-500` fails: about 2:1 on `amber-500` and
 3.8:1 on `red-500`. All chart toggle pills (GDD Data, Foraging Hours, the research embed) use `-700` since 07/12/2026.
+The same goes for **any white text or icon on red or amber** (buttons, badges, remove-photo ×): background `-700`,
+hover `-800`, the same in both themes (no `dark:bg-*-500`). White on `amber-600` (about 3.2:1) fails too.
 
 **Selections are green** (forest). Do not invent new colours; add a token to `globals.css` if one is truly missing, with a dark-mode value.
 

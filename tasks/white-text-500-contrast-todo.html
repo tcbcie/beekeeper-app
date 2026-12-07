@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; White text on -500 / -600 red and amber: to -700</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+  .sw { display: inline-block; padding: .1rem .6rem; border-radius: 6px; color: #fff; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>White text on red and amber: to -700</h1>
+
+<h2>Problem</h2>
+<p>There are 13 more places where white text or icons sit on <code>red-500</code> or <code>amber-500</code> (follow-up to <code>toggle-pill-contrast-todo.html</code>). Several of them use <code>amber-600</code> in light mode and <code>-500</code> only in dark mode, and <code>amber-600</code> fails as well.</p>
+<table>
+  <tr><th>Background</th><th>White text contrast</th></tr>
+  <tr><td><span class="sw" style="background:#f59e0b">amber-500</span></td><td>about 2.1:1</td></tr>
+  <tr><td><span class="sw" style="background:#d97706">amber-600</span></td><td>about 3.2:1</td></tr>
+  <tr><td><span class="sw" style="background:#b45309">amber-700</span></td><td>about 5:1</td></tr>
+  <tr><td><span class="sw" style="background:#ef4444">red-500</span></td><td>about 3.8:1</td></tr>
+  <tr><td><span class="sw" style="background:#dc2626">red-600</span></td><td>about 4.8:1</td></tr>
+  <tr><td><span class="sw" style="background:#b91c1c">red-700</span></td><td>about 6.5:1</td></tr>
+</table>
+
+<h2>The rule applied to each</h2>
+<p>The background becomes <code>-700</code> and the hover <code>-800</code>, the same in light and dark mode, so the paired <code>dark:bg-*-500</code> and <code>dark:hover:*</code> classes go. Only these colour classes change. Size, layout, wording and behaviour stay the same.</p>
+<table>
+  <tr><th>File:line</th><th>What</th><th>Now</th><th>After</th></tr>
+  <tr><td><code>src/app/dashboard/page.tsx:317</code></td><td>Open-tickets count badge</td><td><code>bg-amber-500</code></td><td><code>bg-amber-700</code></td></tr>
+  <tr><td><code>src/app/dashboard/queens/[id]/page.tsx:440</code></td><td>"Mark as Failed" button</td><td><code>bg-red-600 dark:bg-red-500 &hellip; hover:bg-red-700 dark:hover:bg-red-600</code></td><td><code>bg-red-700 &hellip; hover:bg-red-800</code></td></tr>
+  <tr><td><code>src/app/dashboard/submit-colony/page.tsx:237</code></td><td>"Submit Another" button</td><td rowspan="2"><code>bg-amber-600 dark:bg-amber-500 &hellip; hover:bg-amber-700 dark:hover:bg-amber-600</code></td><td rowspan="2"><code>bg-amber-700 &hellip; hover:bg-amber-800</code></td></tr>
+  <tr><td><code>src/app/dashboard/submit-colony/page.tsx:475</code></td><td>"Submit Sighting" button</td></tr>
+  <tr><td><code>src/app/dashboard/submit-colony/page.tsx:413, 450</code></td><td>Remove-photo &times; buttons</td><td><code>bg-red-500 &hellip; hover:bg-red-600</code></td><td><code>bg-red-700 &hellip; hover:bg-red-800</code></td></tr>
+  <tr><td><code>src/app/reset-password/page.tsx:176</code></td><td>"Request New Reset Link"</td><td><code>bg-amber-500 &hellip; hover:bg-amber-600</code></td><td><code>bg-amber-700 &hellip; hover:bg-amber-800</code></td></tr>
+  <tr><td><code>src/components/research/WildColoniesTab.tsx:426, 691</code></td><td>"Add Colony" and form submit buttons</td><td><code>bg-amber-600 dark:bg-amber-500 &hellip;</code></td><td><code>bg-amber-700 &hellip; hover:bg-amber-800</code></td></tr>
+  <tr><td><code>src/components/research/WildColoniesTab.tsx:603, 640</code></td><td>Remove-photo &times; buttons</td><td><code>bg-red-500 &hellip; hover:bg-red-600</code></td><td><code>bg-red-700 &hellip; hover:bg-red-800</code></td></tr>
+  <tr><td><code>src/components/wild-colonies/WildColonyInspectionForm.tsx:496</code></td><td>Remove-photo &times; button</td><td><code>bg-red-500 &hellip; hover:bg-red-600</code></td><td><code>bg-red-700 &hellip; hover:bg-red-800</code></td></tr>
+  <tr><td><code>src/components/wild-colonies/WildColonyInspectionForm.tsx:521</code></td><td>"Save Inspection" button</td><td><code>bg-amber-600 dark:bg-amber-500 &hellip;</code></td><td><code>bg-amber-700 &hellip; hover:bg-amber-800</code></td></tr>
+</table>
+
+<h2>Noticed, not in scope</h2>
+<ul>
+  <li><strong>Small tap targets.</strong> Three remove-photo buttons are 44 px (<code>min-h-[2.75rem]</code>), and "Save Inspection" is <code>min-h-[44px]</code>. All are below the 48 px minimum.</li>
+  <li><strong>Small icon.</strong> The ticket badge's clock icon is 10 px.</li>
+  <li><strong>Not on the Button primitive.</strong> These buttons style colours by hand instead of using the <code>Button</code> primitive's <code>tone</code>.</li>
+</ul>
+<p>Each would be a separate small change.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Change the colour classes in the 13 places above</li>
+  <li class="done">Add a line to the <code>ui</code> skill: the -700 rule applies to any white text on red or amber, not only toggle pills</li>
+  <li>You: check the dashboard ticket badge, a queen's "Mark as Failed", Submit Colony, Wild Colonies (add, photo remove, inspection save) and the reset-password link (light and dark)</li>
+  <li class="done">Review section</li>
+</ul>
+
+<h2>Review</h2>
+<p>All 13 changed in place as planned (15 lines changed in 6 source files): background <code>-700</code>, hover <code>-800</code>, same in both themes, with the paired <code>dark:</code> colour classes removed. Nothing else changed. No <code>bg-red-500</code> or <code>bg-amber-500</code> with white text remains in <code>src</code>. The <code>ui</code> skill now applies the <code>-700</code> rule to any white text or icon on red or amber.</p>
+<p><strong>Found while checking:</strong> white text on <code>amber-600</code> (about 3.2:1, also fails) is still used in other places, e.g. <code>InspectionForm.tsx</code> choice buttons, <code>TraceabilityTool.tsx</code>, the <code>WildColoniesTab.tsx</code> filter and the rearing-team avatar. <code>red-600</code> with white (about 4.8:1) passes AA. This is outside this change; it could be a follow-up.</p>
+</body>
+</html>

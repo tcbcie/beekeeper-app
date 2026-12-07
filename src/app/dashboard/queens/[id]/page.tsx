@@ -437,7 +437,7 @@ export default function QueenDetailPage() {
               <Button
                 onClick={handleMarkFailed}
                 disabled={cellActionLoading}
-                className="px-4 py-2 bg-red-600 dark:bg-red-500 text-white rounded-lg hover:bg-red-700 dark:hover:bg-red-600 text-sm min-h-12"
+                className="px-4 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800 text-sm min-h-12"
               >
                 Mark as Failed
               </Button>
