@@ -51,6 +51,9 @@ block) already draws `bg-amber-500`/`bg-amber-600` and `bg-forest-500`/`bg-fores
 use the `-500`/`-600` classes as usual and judge contrast by that rule, not by the raw Tailwind colour. Never move them
 to `-700`: it is not covered, so it draws *lighter* (amber-700 about 5:1). Red has no correction: white text or icons
 on red use `bg-red-700` with `hover:bg-red-800` (red-500 is 3.8:1).
+Chart.js labels, badges and inline `style` colours bypass those CSS corrections, so measure white text on them
+yourself. On the chart year palette (`YEAR_COLORS`): white on the 80% label fill is about 2–3:1; on the solid line
+colour it is 3.3:1 green, 3.56:1 orange, 4.6–5.4:1 blue, purple and pink.
 
 **Selections are green** (forest). Do not invent new colours; add a token to `globals.css` if one is truly missing, with a dark-mode value.
 

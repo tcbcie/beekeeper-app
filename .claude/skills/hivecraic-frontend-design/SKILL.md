@@ -17,6 +17,9 @@ Design like a careful design lead, but for a **field tool, not a showcase**. Hiv
 - **Selections are green.** Buttons use the `Button` primitive with its `tone` prop, never raw `fj-btn-*` classes.
 - **Use the existing primitives** in `src/components/ui` before building anything new.
 - The `ui` skill (design system reference) and `mobile-screen` skill (phone contract) win on any conflict with this one.
+- These fixed decisions also win over a handover brief: if a brief asks for less (e.g. 13px text, a target under 48px,
+  a failing contrast pair), follow the fixed decision and list it under "differs from the brief" in the report, with
+  the reason.
 
 ## Process: plan, review, build, critique
 
