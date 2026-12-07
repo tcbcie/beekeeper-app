@@ -234,7 +234,7 @@ export default function SubmitColonyPage() {
           <div className="flex gap-4 justify-center">
             <Button
               onClick={resetForm}
-              className="px-6 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium min-h-[48px]"
+              className="px-6 py-2 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium min-h-[48px]"
             >
               Submit Another
             </Button>
@@ -472,7 +472,7 @@ export default function SubmitColonyPage() {
             <Button
               type="submit"
               disabled={submitting || locationUploading || colonyUploading}
-              className="flex-1 px-6 py-3 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium min-h-[48px] disabled:opacity-50"
+              className="flex-1 px-6 py-3 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium min-h-[48px] disabled:opacity-50"
             >
               {submitting || locationUploading || colonyUploading ? 'Submitting...' : 'Submit Sighting'}
             </Button>

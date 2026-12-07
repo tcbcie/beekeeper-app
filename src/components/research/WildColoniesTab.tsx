@@ -423,7 +423,7 @@ export default function WildColoniesTab({ userId }: WildColoniesTabProps) {
  </div>
  <Button
  onClick={() => setShowForm(!showForm)}
- className="px-4 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium flex items-center gap-2 min-h-[48px]"
+ className="px-4 py-2 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium flex items-center gap-2 min-h-[48px]"
  >
  {showForm ? <X size={16} /> : <Plus size={16} />}
  {showForm ? 'Cancel' : 'Add Colony'}
@@ -688,7 +688,7 @@ export default function WildColoniesTab({ userId }: WildColoniesTabProps) {
  <Button
  type="submit"
  disabled={locationUploading || colonyUploading || submitting}
- className="px-6 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-800 min-h-[48px] disabled:opacity-50"
+ className="px-6 py-2 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 min-h-[48px] disabled:opacity-50"
  >
  {locationUploading || colonyUploading ? 'Uploading...' : submitting ? 'Saving…' : `${editingColony ? 'Update' : 'Add'} Colony`}
  </Button>

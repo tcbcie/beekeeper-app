@@ -617,7 +617,7 @@ export default function ForagingHoursTab({ userId }: ForagingHoursTabProps) {
                     onClick={() => setShowEvents(!showEvents)}
                     className={`px-2 py-0.5 text-sm rounded-full transition-colors flex items-center gap-1 ${
                       showEvents
-                        ? 'bg-amber-700 text-white'
+                        ? 'bg-amber-500 text-white'
                         : 'bg-surface-secondary text-text-secondary hover:bg-surface-elevated'
                     }`}
                     title="Toggle key events overlay"

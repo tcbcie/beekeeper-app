@@ -43,11 +43,12 @@ Use the semantic classes. They switch automatically under `.dark`, so **never wr
 | Warnings | `amber-*` scale | |
 | Charts and status | `viz-health`, `viz-warning`, `viz-alert`, `viz-info`, `viz-neutral` | |
 
-**Toggle pills that turn a colour when on** (chart toggles such as Temp and Events) use the `-700` shade with white
-text, e.g. `bg-amber-700 text-white`, `bg-red-700 text-white`. White on `-500` fails: about 2:1 on `amber-500` and
-3.8:1 on `red-500`. All chart toggle pills (GDD Data, Foraging Hours, the research embed) use `-700` since 07/12/2026.
-The same goes for **any white text or icon on red or amber** (buttons, badges, remove-photo ×): background `-700`,
-hover `-800`, the same in both themes (no `dark:bg-*-500`). White on `amber-600` (about 3.2:1) fails too.
+**White text on a coloured fill: check the central correction first.** `globals.css` (the "white text on fills"
+block) already draws `bg-amber-500`/`bg-amber-600` and `bg-forest-500`/`bg-forest-600` with `text-white`, and their
+`dark:` forms, at a dark shade (amber `#92400e`, about 7:1; forest `#166534`), hover included. So for amber and forest
+use the `-500`/`-600` classes as usual and judge contrast by that rule, not by the raw Tailwind colour. Never move them
+to `-700`: it is not covered, so it draws *lighter* (amber-700 about 5:1). Red has no correction: white text or icons
+on red use `bg-red-700` with `hover:bg-red-800` (red-500 is 3.8:1).
 
 **Selections are green** (forest). Do not invent new colours; add a token to `globals.css` if one is truly missing, with a dark-mode value.
 

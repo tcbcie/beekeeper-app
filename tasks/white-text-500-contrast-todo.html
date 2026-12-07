@@ -65,5 +65,8 @@
 <h2>Review</h2>
 <p>All 13 changed in place as planned (15 lines changed in 6 source files): background <code>-700</code>, hover <code>-800</code>, same in both themes, with the paired <code>dark:</code> colour classes removed. Nothing else changed. No <code>bg-red-500</code> or <code>bg-amber-500</code> with white text remains in <code>src</code>. The <code>ui</code> skill now applies the <code>-700</code> rule to any white text or icon on red or amber.</p>
 <p><strong>Found while checking:</strong> white text on <code>amber-600</code> (about 3.2:1, also fails) is still used in other places, e.g. <code>InspectionForm.tsx</code> choice buttons, <code>TraceabilityTool.tsx</code>, the <code>WildColoniesTab.tsx</code> filter and the rearing-team avatar. <code>red-600</code> with white (about 4.8:1) passes AA. This is outside this change; it could be a follow-up.</p>
+
+<h3>Correction (07/12/2026)</h3>
+<p>The amber part of this change was wrong and has been undone (see <code>amber-contrast-correction-todo.html</code>). <code>globals.css</code> already draws <code>bg-amber-500</code>/<code>-600</code> with white text as <code>#92400e</code> (about 7:1), so the amber figures above were raw Tailwind colours, not what was shown. Moving to <code>amber-700</code> made those elements lighter (about 5:1). The amber classes are back as they were. The red changes stand.</p>
 </body>
 </html>

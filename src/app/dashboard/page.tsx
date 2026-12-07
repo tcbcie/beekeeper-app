@@ -314,7 +314,7 @@ export default function DashboardPage() {
  </span>
  )}
  {userTicketStatus.open > 0 && (
- <span className="flex items-center gap-1 px-1.5 py-0.5 bg-amber-700 text-white text-sm font-bold rounded-full" title={`${userTicketStatus.open} open ticket(s) - awaiting response`}>
+ <span className="flex items-center gap-1 px-1.5 py-0.5 bg-amber-500 text-white text-sm font-bold rounded-full" title={`${userTicketStatus.open} open ticket(s) - awaiting response`}>
  {userTicketStatus.open}
  <Clock size={10} />
  </span>

@@ -173,7 +173,7 @@ export default function ResetPassword() {
             )}
             <Link
               href="/forgot-password"
-              className="block w-full text-center bg-amber-700 text-white py-3 rounded-lg font-semibold hover:bg-amber-800 transition-colors"
+              className="block w-full text-center bg-amber-500 text-white py-3 rounded-lg font-semibold hover:bg-amber-600 transition-colors"
             >
               Request New Reset Link
             </Link>

@@ -58,5 +58,8 @@
 <h2>Review</h2>
 <p>All six "on" classes changed in place, with nothing else touched: 3 in <code>GDDDataTab.tsx</code>, 1 in <code>ForagingHoursTab.tsx</code>, 2 in <code>PublicGDDTab.tsx</code>. No <code>bg-red-500</code> or <code>bg-amber-500</code> toggle classes remain in <code>src/components/research</code> or <code>src/components/embed</code>. The <code>ui</code> skill note now says the chart toggle pills use <code>-700</code>.</p>
 <p>Contrast with white text: <code>red-700</code> (#b91c1c) is about 6.5:1 and <code>amber-700</code> (#b45309) about 5:1, up from 3.8:1 and 2.1:1.</p>
+
+<h3>Correction (07/12/2026)</h3>
+<p>The amber part of this change was wrong and has been undone (see <code>amber-contrast-correction-todo.html</code>). <code>globals.css</code> already draws <code>bg-amber-500</code>/<code>-600</code> with white text as <code>#92400e</code> (about 7:1), so the amber figures above were raw Tailwind colours, not what was shown. Moving to <code>amber-700</code> made those elements lighter (about 5:1). The amber classes are back as they were. The red changes stand.</p>
 </body>
 </html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Correct the amber contrast changes</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+  .sw { display: inline-block; padding: .1rem .6rem; border-radius: 6px; color: #fff; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Correct the amber contrast changes</h1>
+
+<h2>What went wrong (root cause)</h2>
+<p><code>src/app/globals.css</code> (the "white text on fills" block, from <code>ba28e0ef</code>, mobile-first Phase 1) already draws any element with these classes as <code>#92400e</code>, with a <code>#78350f</code> hover:</p>
+<ul>
+  <li><code>bg-amber-500</code> or <code>bg-amber-600</code> together with <code>text-white</code></li>
+  <li>their <code>dark:</code> forms</li>
+</ul>
+<p>It does the same for forest. It has <strong>no rule for red</strong>.</p>
+<p>In <code>25698cea</code>, <code>43cbd127</code> and the embed Events pill in <code>0724ad63</code> I judged contrast from the raw Tailwind colours and moved amber to <code>amber-700</code>. The central rule doesn't cover <code>amber-700</code>, so those elements are now drawn <em>lighter</em> than before:</p>
+<p>
+  Before (central rule): <span class="sw" style="background:#92400e">7.1:1</span>
+  &nbsp; Now (<code>amber-700</code>): <span class="sw" style="background:#b45309">about 5:1</span>
+</p>
+<p>The red changes are real improvements (3.8:1 to 6.5:1) and stay.</p>
+
+<h2>Fix: put the amber classes back so the central rule applies again</h2>
+<table>
+  <tr><th>Where</th><th>Now</th><th>Back to</th></tr>
+  <tr><td><code>GDDDataTab.tsx:1144</code> Events pill, <code>ForagingHoursTab.tsx:620</code> Events pill</td><td><code>bg-amber-700</code></td><td><code>bg-amber-500</code> (as before <code>25698cea</code>)</td></tr>
+  <tr><td><code>PublicGDDTab.tsx</code> Events pill (embed)</td><td><code>bg-amber-700</code></td><td><code>bg-amber-500</code> (same as the app's pill)</td></tr>
+  <tr><td><code>dashboard/page.tsx:317</code> ticket badge</td><td><code>bg-amber-700</code></td><td><code>bg-amber-500</code></td></tr>
+  <tr><td><code>reset-password/page.tsx:176</code></td><td><code>bg-amber-700 &hellip; hover:bg-amber-800</code></td><td><code>bg-amber-500 &hellip; hover:bg-amber-600</code></td></tr>
+  <tr><td><code>submit-colony/page.tsx:237, 475</code>; <code>WildColoniesTab.tsx:426, 691</code>; <code>WildColonyInspectionForm.tsx:521</code></td><td><code>bg-amber-700 &hellip; hover:bg-amber-800</code></td><td>the original <code>bg-amber-600 dark:bg-amber-500 &hellip; hover:bg-amber-700 dark:hover:bg-amber-600</code></td></tr>
+</table>
+<p>That is 12 elements, back exactly as they were. The 23 <code>amber-600</code> uses need no change: the central rule already draws them at 7.1:1.</p>
+<p><strong><code>ui</code> skill:</strong> replace my note. Amber and forest fills with white text are corrected centrally in <code>globals.css</code> (use <code>-500</code> or <code>-600</code> as usual). Red is not corrected, so white text on red uses <code>bg-red-700</code> with a <code>hover:bg-red-800</code>. Check the "white text on fills" block before judging a colour pair.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Restore the 12 amber classes listed above</li>
+  <li class="done">Correct the <code>ui</code> skill note</li>
+  <li class="done">Correct the reviews in <code>toggle-pill-contrast-todo.html</code> and <code>white-text-500-contrast-todo.html</code></li>
+  <li>You: check an Events pill, the ticket badge and an amber button look as dark as before</li>
+  <li class="done">Review section</li>
+</ul>
+
+<h2>Review</h2>
+<p>The 12 amber elements are back to the classes they had before <code>25698cea</code> and <code>43cbd127</code>. A diff against those commits' parents shows no amber line differing. The one exception is the embed Events pill, which is new and now uses <code>bg-amber-500</code> like the app's. All of them are drawn at <code>#92400e</code> (about 7:1) by the central rule again. Red stays at <code>-700</code>/<code>-800</code>: 6 toggle pills, "Mark as Failed" and 5 remove-photo buttons.</p>
+<p>The <code>ui</code> skill now explains the central correction and limits the <code>-700</code> rule to red. Both earlier plans carry a correction note. The 23 <code>amber-600</code> uses were never changed and need no change.</p>
+</body>
+</html>

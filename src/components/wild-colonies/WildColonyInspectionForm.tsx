@@ -518,7 +518,7 @@ export default function WildColonyInspectionForm({
         <Button
           type="submit"
           disabled={submitting || uploading}
-          className="px-6 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium min-h-[44px] disabled:opacity-50"
+          className="px-6 py-2 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium min-h-[44px] disabled:opacity-50"
         >
           {submitting || uploading ? 'Saving...' : isEditing ? 'Update' : 'Save'} Inspection
         </Button>
