@@ -69,7 +69,7 @@ GET /devices
 
 #### 3. Get Sensor Data
 ```
-GET /sensors/lastvalues?key={device_key}
+GET /sensors/lastvalues?device_id={device_id}
 ```
 **Response:**
 ```json
@@ -84,8 +84,10 @@ GET /sensors/lastvalues?key={device_key}
 
 #### 4. Get Measurements (Historical)
 ```
-GET /sensors/measurements?key={device_key}&start={iso_date}&end={iso_date}
+GET /sensors/measurements?id={device_id}&start={iso_date}&end={iso_date}
 ```
+
+**Note:** this endpoint takes the device as `id`. Since December 2026 BEEP answers `device_id` here with HTTP 500 "Server Error", which made the scale card show "Failed to fetch sensor data". `lastvalues` still takes `device_id`.
 
 ### BEEP Sensor Data
 - **weight_kg**: Raw hive weight in kg

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; BEEP scale card: "Failed to fetch sensor data"</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; }
+  .fail { color: #a3261b; font-weight: 600; } .ok { color: #2f7a4d; font-weight: 600; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+</style>
+</head>
+<body>
+<h1>BEEP scale card: "Failed to fetch sensor data"</h1>
+
+<h2>Problem</h2>
+<p>The scale card for Hive #29-DA (BEEP device 4246, BEEPBASE-01) shows <em>Failed to fetch sensor data</em> and a Retry button.</p>
+
+<h2>Root cause (reproduced locally, 7 December 2026)</h2>
+<p>The card's summary request (<code>/api/beep/data</code>) makes 7 BEEP calls at once with <code>Promise.all</code>. All 7 had to succeed, and BEEP failed 6 of them:</p>
+<table>
+  <tr><th>BEEP call</th><th>Result</th></tr>
+  <tr><td><code>/sensors/lastvalues?device_id=4246</code></td><td class="ok">200: latest weight 45.16 kg (so the token is valid)</td></tr>
+  <tr><td><code>/sensors/measurements?device_id=4246&amp;start=&hellip;&amp;end=&hellip;</code> (all 6 ranges)</td><td class="fail">500 "Server Error"</td></tr>
+</table>
+<p>Parameter tests against <code>/sensors/measurements</code>:</p>
+<table>
+  <tr><th>Parameters</th><th>Result</th></tr>
+  <tr><td><code>device_id</code> + ISO dates (what the app sends now)</td><td class="fail">500</td></tr>
+  <tr><td><code>device_id</code> + plain dates</td><td class="fail">500</td></tr>
+  <tr><td><code>device_id</code> + interval/index</td><td class="fail">500</td></tr>
+  <tr><td><code>id</code> + ISO dates, last 24 h</td><td class="ok">200: 97 rows, 06 Dec 11:00 &rarr; 07 Dec 11:00</td></tr>
+  <tr><td><code>id</code> + ISO dates, 60&ndash;30 days ago</td><td class="ok">200: 241 rows, 08 Oct &rarr; 07 Nov</td></tr>
+</table>
+<p><strong>BEEP's measurements endpoint no longer accepts <code>device_id</code>; it needs <code>id</code>.</strong> Our date format and range are fine. <code>lastvalues</code> still accepts <code>device_id</code>, so that call stays as it is.</p>
+<p>The same problem also broke the period charts (week/month/year), because they use the same <code>beepGetMeasurements</code> function.</p>
+
+<h2>Fix</h2>
+<p>In <code>src/lib/beep-api.ts</code>, inside <code>beepGetMeasurements</code>, send the device as <code>id</code> instead of <code>device_id</code>. That is the only code change.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Change <code>device_id</code> to <code>id</code> in <code>beepGetMeasurements</code> (<code>src/lib/beep-api.ts</code>)</li>
+  <li class="done">Add a note on the parameter to <code>docs/features/beep-scale.md</code></li>
+  <li>You test: open Hive #29-DA's scale card and a period chart locally (or after deploying) and confirm data loads</li>
+  <li class="done">Write the review section below</li>
+</ul>
+
+<h2>Review</h2>
+<h3>Changes</h3>
+<ul>
+  <li><code>src/lib/beep-api.ts</code>: <code>beepGetMeasurements</code> sends <code>id</code> in place of <code>device_id</code>, with a one-line comment on why.</li>
+  <li><code>docs/features/beep-scale.md</code>: the API reference now shows the parameters the app actually sends (<code>lastvalues?device_id=</code>, <code>measurements?id=</code>), with a note on the December 2026 failure.</li>
+</ul>
+<h3>Evidence</h3>
+<p>The same 7 BEEP calls the card's summary makes, replayed through the edited client for device 4246:</p>
+<table>
+  <tr><th>Call</th><th>Before</th><th>After</th></tr>
+  <tr><td>lastvalues</td><td class="ok">OK</td><td class="ok">OK (45.16 kg)</td></tr>
+  <tr><td>24 h / previous 24 h</td><td class="fail">500</td><td class="ok">97 / 97 rows</td></tr>
+  <tr><td>7 days / previous 7 days</td><td class="fail">500</td><td class="ok">337 / 337 rows</td></tr>
+  <tr><td>30 days / previous 30 days</td><td class="fail">500</td><td class="ok">241 / 241 rows</td></tr>
+</table>
+<h3>Not done here</h3>
+<ul>
+  <li>No build and no tests run (project rules); the card has not yet been checked in the browser.</li>
+  <li>Not committed or pushed (a push to <code>main</code> goes straight to production).</li>
+</ul>
+</body>
+</html>

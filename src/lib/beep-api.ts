@@ -155,7 +155,8 @@ export async function beepGetMeasurements(
   endDate: string
 ): Promise<BeepSensorReading[]> {
   const params = new URLSearchParams({
-    device_id: deviceId,
+    // BEEP's measurements endpoint takes the device as `id` (it answers 500 to `device_id`)
+    id: deviceId,
     start: startDate,
     end: endDate,
   })
