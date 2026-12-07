@@ -31,7 +31,9 @@ Design like a careful design lead, but for a **field tool, not a showcase**. Hiv
 
    Revise anything that is a default rather than a choice for this screen, and say what you changed.
 4. **Build** with the plan. Mobile view first, then desktop.
-5. **Critique** what you built: check readability at arm's length, contrast in both themes, tap target sizes, keyboard focus, reduced motion, and that every label tells the beekeeper what they need. Cut one thing that does not earn its place.
+5. **Critique** what you built: check readability at arm's length, contrast in both themes, tap target sizes, keyboard focus, reduced motion, and that every label tells the beekeeper what they need. Judge contrast and size by what actually renders: check the
+   corrections in `globals.css` (white text on fills, `:where()` minimums) before changing classes. Cut one thing that
+   does not earn its place.
 
 ## Motion
 

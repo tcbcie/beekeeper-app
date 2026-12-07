@@ -19,7 +19,9 @@ HiveCraic is used outdoors, often in bright sunlight, by beekeepers who are most
 ## Mobile-first principles
 
 1. **Design for thumbs**: primary actions in the bottom two-thirds of the screen, usable one-handed.
-2. **Touch targets at least 48 × 48px** (`.min-touch-target` in `globals.css`). Never smaller.
+2. **Touch targets at least 48 × 48px** (`.min-touch-target` in `globals.css`). Never smaller. `Button` (`.fj-btn`) sets its
+   48px minimum inside a zero-specificity `:where()`, so any `min-h-[…]`/`min-w-[…]` class on the element overrides it: use `min-h-12`/`min-w-12`, never `min-h-[44px]` or `[2.75rem]`. On/off switches use `ToggleRow`
+   (the whole row is the label); a `<label>` wrapping only the switch is a 24px target.
 3. **Gestures are shortcuts only**: every swipe needs a visible button that does the same job.
 4. **Minimal typing**: prefer pickers, toggles and choices over free text.
 5. **Outdoor readability**: light theme, high contrast, AAA colour pairs where possible.
