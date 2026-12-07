@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Chart toggle pills: -500 to -700</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+  .sw { display: inline-block; padding: .1rem .6rem; border-radius: 999px; color: #fff; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Chart toggle pills: -500 to -700</h1>
+
+<h2>Problem</h2>
+<p>The chart toggle pills (Temp, Events) show white text on <code>-500</code> when on. White text on <code>amber-500</code> is about 2:1 contrast, and on <code>red-500</code> about 3.8:1. Both are below the project's high-contrast rule (<code>ui</code> skill, toggle pills). The new embed Events pill already uses <code>amber-700</code>.</p>
+<p>
+  Before: <span class="sw" style="background:#f59e0b">Events</span> <span class="sw" style="background:#ef4444">Temp</span>
+  &nbsp; After: <span class="sw" style="background:#b45309">Events</span> <span class="sw" style="background:#b91c1c">Temp</span>
+</p>
+
+<h2>The six pills</h2>
+<table>
+  <tr><th>File</th><th>Line</th><th>Pill</th><th>Change</th></tr>
+  <tr><td><code>src/components/research/GDDDataTab.tsx</code></td><td>1099</td><td>Temp (phenology)</td><td><code>bg-red-500</code> &rarr; <code>bg-red-700</code></td></tr>
+  <tr><td><code>src/components/research/GDDDataTab.tsx</code></td><td>1132</td><td>Temp (accumulation)</td><td><code>bg-red-500</code> &rarr; <code>bg-red-700</code></td></tr>
+  <tr><td><code>src/components/research/GDDDataTab.tsx</code></td><td>1144</td><td>Events</td><td><code>bg-amber-500</code> &rarr; <code>bg-amber-700</code></td></tr>
+  <tr><td><code>src/components/research/ForagingHoursTab.tsx</code></td><td>620</td><td>Events</td><td><code>bg-amber-500</code> &rarr; <code>bg-amber-700</code></td></tr>
+  <tr><td><code>src/components/embed/PublicGDDTab.tsx</code></td><td>859</td><td>Temp (phenology)</td><td><code>bg-red-500</code> &rarr; <code>bg-red-700</code></td></tr>
+  <tr><td><code>src/components/embed/PublicGDDTab.tsx</code></td><td>894</td><td>Temp (accumulation)</td><td><code>bg-red-500</code> &rarr; <code>bg-red-700</code></td></tr>
+</table>
+<p>Only the "on" class changes. The off style, size, icons and behaviour stay the same. The chart's red temperature line stays as it is: it is a line on a white chart with no text on it, so it still matches the pill as "red = temperature".</p>
+
+<h2>Not in scope</h2>
+<p>The other 13 uses of <code>bg-red-500</code> or <code>bg-amber-500</code> with white text in <code>src</code> are not toggle pills:</p>
+<ul>
+  <li>dark-mode button shades (<code>dark:bg-amber-500</code>)</li>
+  <li>photo remove buttons</li>
+  <li>a ticket badge on the dashboard</li>
+  <li>the reset-password button</li>
+</ul>
+<p>They could be a follow-up if wanted.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Change the six classes above</li>
+  <li class="done">Update the <code>ui</code> skill note (the pills are now fixed)</li>
+  <li>You: check the pills on GDD Data, Foraging Hours and the embed (light and dark)</li>
+  <li class="done">Review section</li>
+</ul>
+
+<h2>Review</h2>
+<p>All six "on" classes changed in place, with nothing else touched: 3 in <code>GDDDataTab.tsx</code>, 1 in <code>ForagingHoursTab.tsx</code>, 2 in <code>PublicGDDTab.tsx</code>. No <code>bg-red-500</code> or <code>bg-amber-500</code> toggle classes remain in <code>src/components/research</code> or <code>src/components/embed</code>. The <code>ui</code> skill note now says the chart toggle pills use <code>-700</code>.</p>
+<p>Contrast with white text: <code>red-700</code> (#b91c1c) is about 6.5:1 and <code>amber-700</code> (#b45309) about 5:1, up from 3.8:1 and 2.1:1.</p>
+</body>
+</html>

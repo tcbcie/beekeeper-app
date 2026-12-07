@@ -45,7 +45,7 @@ Use the semantic classes. They switch automatically under `.dark`, so **never wr
 
 **Toggle pills that turn a colour when on** (chart toggles such as Temp and Events) use the `-700` shade with white
 text, e.g. `bg-amber-700 text-white`, `bg-red-700 text-white`. White on `-500` fails: about 2:1 on `amber-500` and
-3.8:1 on `red-500`. (The app's GDD Temp/Events pills and the embed's Temp pill still use `-500`; fix when touched.)
+3.8:1 on `red-500`. All chart toggle pills (GDD Data, Foraging Hours, the research embed) use `-700` since 07/12/2026.
 
 **Selections are green** (forest). Do not invent new colours; add a token to `globals.css` if one is truly missing, with a dark-mode value.
 

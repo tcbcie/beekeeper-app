@@ -856,7 +856,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                 onClick={() => setShowTemperature(!showTemperature)}
                 className={`min-h-12 min-w-12 px-2 py-0.5 text-sm rounded-full transition-colors flex items-center gap-1 ${
                   showTemperature
-                    ? 'bg-red-500 text-white'
+                    ? 'bg-red-700 text-white'
                     : 'bg-surface-secondary text-text-secondary hover:bg-surface-elevated'
                 }`}
                 title="Toggle monthly temperature chart"
@@ -891,7 +891,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                   onClick={() => setShowTemperature(!showTemperature)}
                   className={`min-h-12 min-w-12 px-2 py-0.5 text-sm rounded-full transition-colors flex items-center gap-1 ${
                     showTemperature
-                      ? 'bg-red-500 text-white'
+                      ? 'bg-red-700 text-white'
                       : 'bg-surface-secondary text-text-secondary hover:bg-surface-elevated'
                   }`}
                   title="Toggle average monthly temperature"
