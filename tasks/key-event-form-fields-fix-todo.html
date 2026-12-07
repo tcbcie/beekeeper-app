@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Key event form fields fit a phone, labels above</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  pre { background: #f5f7f5; border: 1px solid #d8e3da; padding: .8rem; border-radius: 6px; line-height: 1.35; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+</style>
+</head>
+<body>
+<h1>Key event form: fields fit a phone, labels above their fields</h1>
+<p>Brief: <code>docs/features/key-event-form-fields-fix-plan.md</code>. This plan follows it and keeps to its scope.</p>
+
+<h2>Checked before planning</h2>
+<ul>
+  <li>The form is at <code>src/components/research/KeyEventsOverlay.tsx:287</code> (<code>flex flex-wrap items-end</code>). The Date, Event Type and Notes fields are each a <code>div.space-y-1</code> holding an inline <code>&lt;label&gt;</code> with no <code>htmlFor</code>, then the control. This matches the brief.</li>
+  <li><code>globals.css</code> sets only colours on <code>select</code>/<code>option</code>, no width or display. So the component's classes decide the layout, and the brief's fix is enough on its own. (The design skills now ask for this check before changing classes.)</li>
+  <li>Why <code>max-w-full</code> on the wrapper is enough: a flex item's automatic minimum width is capped by its <code>max-width</code>. The wrapper can then no longer grow to the select's longest option, and the select's own <code>max-w-full</code> keeps it inside the wrapper.</li>
+  <li><code>useId</code> is already imported, and <code>shareId</code> already uses it.</li>
+</ul>
+
+<h2>Change (brief section 3), nothing else</h2>
+<pre>
+const fieldId = useId()
+
+&lt;div className="space-y-1 max-w-full"&gt;
+  &lt;label htmlFor={`${fieldId}-date`} className="block text-sm text-text-secondary"&gt;Date&lt;/label&gt;
+  &lt;input id={`${fieldId}-date`} type="date" &hellip; className="max-w-full min-h-12 &hellip;" /&gt;
+&lt;/div&gt;
+  &hellip; the same for Event Type (`-type`, the &lt;select&gt;) and Notes (optional) (`-notes`)
+</pre>
+<table>
+  <tr><th>Field</th><th>Wrapper</th><th>Label</th><th>Control</th></tr>
+  <tr><td>Date</td><td>+ <code>max-w-full</code></td><td>+ <code>block</code>, <code>htmlFor</code></td><td>+ <code>max-w-full</code>, <code>id</code></td></tr>
+  <tr><td>Event Type</td><td>+ <code>max-w-full</code></td><td>+ <code>block</code>, <code>htmlFor</code></td><td>+ <code>max-w-full</code>, <code>id</code></td></tr>
+  <tr><td>Notes (optional)</td><td>+ <code>max-w-full</code></td><td>+ <code>block</code>, <code>htmlFor</code></td><td>+ <code>max-w-full</code>, <code>id</code></td></tr>
+</table>
+<p>Labels, colours, sizes and behaviour are unchanged. The share checkbox row, the Save button, the event list and the chart are not touched.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">The three wrappers, labels and controls in <code>KeyEventsOverlay.tsx</code></li>
+  <li class="done">A line in <code>docs/features/key-events.md</code>; brief status set to implemented</li>
+  <li class="done">You: build and tests; Research &rarr; GDD Data &rarr; Events &rarr; Add at 390 px and 1280 px, light and dark (D1&ndash;D3), and Edit</li>
+  <li>Commit (no Co-Authored-By); push when you say</li>
+  <li class="done">Review section and the section 7 report</li>
+</ul>
+
+<h2>Review</h2>
+<p><strong>Done (07/12/2026):</strong> <code>KeyEventsOverlay.tsx</code> has a <code>fieldId = useId()</code>. The three wrappers get <code>max-w-full</code>, the three labels <code>block</code> and <code>htmlFor</code>, and the three controls <code>max-w-full</code> and <code>id</code> (<code>-date</code>, <code>-type</code>, <code>-notes</code>). Nothing else in the file changed. <code>key-events.md</code> has the docs line, and the brief is marked implemented. ESLint shows only the known <code>set-state-in-effect</code> warning, which was already there.</p>
+<p><strong>Your checks (07/12/2026):</strong> build and tests pass, and the phone and desktop checks are fine.</p>
+<p><strong>Differs from the brief:</strong> nothing in the code. The brief mentions "Save/Cancel", but the form has only Save (Cancel is the Add/Cancel toggle above it). Neither was touched.</p>
+</body>
+</html>

@@ -70,6 +70,10 @@ Both the GDD Data and Foraging Hours tabs gain a small "Events" toggle button (s
 - A compact inline form appears below the chart: date picker, event type dropdown, optional notes, save button
 - Quick list of events for the current apiary/years with edit and delete actions
 - Clicking the pencil icon on an event pre-fills the form in edit mode; "Update" saves changes via Supabase `update`
+- The form's Date, Event Type and Notes (optional) labels sit above their fields and are tied to them (`htmlFor`/`id`
+  from `useId()`), so screen readers name each field; every field is capped at the form's width (`max-w-full`), so a
+  long event type no longer pushes the Event Type select off a phone screen (07/12/2026,
+  `key-event-form-fields-fix-plan.md`)
 
 ### Annotation rendering
 

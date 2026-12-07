@@ -55,6 +55,8 @@ export function useKeyEvents({
   // One save at a time: a double tap must not record the event twice (a state flag alone can't stop it)
   const { submitting: saving, run } = useSubmitLock()
   const shareId = useId()
+  // Ties each form label to its field, so screen readers name the fields
+  const fieldId = useId()
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   // Form state
@@ -285,21 +287,23 @@ export function useKeyEvents({
         {/* Inline add form */}
         {showForm && (
           <div className="flex flex-wrap items-end gap-2 p-3 bg-surface-secondary dark:bg-surface-elevated rounded-lg border border-border">
-            <div className="space-y-1">
-              <label className="text-sm text-text-secondary">Date</label>
+            <div className="space-y-1 max-w-full">
+              <label htmlFor={`${fieldId}-date`} className="block text-sm text-text-secondary">Date</label>
               <input
+                id={`${fieldId}-date`}
                 type="date"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
+                className="max-w-full min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               />
             </div>
-            <div className="space-y-1">
-              <label className="text-sm text-text-secondary">Event Type</label>
+            <div className="space-y-1 max-w-full">
+              <label htmlFor={`${fieldId}-type`} className="block text-sm text-text-secondary">Event Type</label>
               <select
+                id={`${fieldId}-type`}
                 value={eventTypeId}
                 onChange={(e) => setEventTypeId(e.target.value)}
-                className="min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
+                className="max-w-full min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               >
                 <option value="">Select...</option>
                 {eventTypes.map(t => (
@@ -307,14 +311,15 @@ export function useKeyEvents({
                 ))}
               </select>
             </div>
-            <div className="space-y-1">
-              <label className="text-sm text-text-secondary">Notes (optional)</label>
+            <div className="space-y-1 max-w-full">
+              <label htmlFor={`${fieldId}-notes`} className="block text-sm text-text-secondary">Notes (optional)</label>
               <input
+                id={`${fieldId}-notes`}
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Brief note..."
-                className="min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
+                className="max-w-full min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               />
             </div>
             {/* Opt-in, per event: the whole row is the tap area (48px) */}
