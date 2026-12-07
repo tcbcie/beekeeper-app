@@ -35,11 +35,28 @@ Uses the existing `dropdown_categories` / `dropdown_values` mechanism. Seeded va
 | event_type_id | uuid | NO | FK → dropdown_values |
 | event_date | date | NO | When the event occurred |
 | year | integer | NO | Extracted from event_date for filtering |
-| notes | text | YES | Optional notes |
+| notes | text | YES | Optional notes (never published) |
+| is_shared | boolean | NO | Default `false`. Opt-in, per event: share on the public research pages (since 07/12/2026) |
 | created_at | timestamptz | YES | Default now() |
 | updated_at | timestamptz | YES | Default now() |
 
 RLS: users can only read/write their own records (`user_id = auth.uid()`).
+
+## Sharing key events on the public research pages (07/12/2026)
+
+A beekeeper can share any key event, one at a time. The quick-add form under the chart has a checkbox under Notes,
+unticked by default, with the whole row as a 48 px tap area:
+
+- **Share on public research pages**
+- The event type and date appear on HiveCraic's public pages for your region, such as on tcbc.ie. Your notes, name and apiary are never shown.
+
+Editing an event shows its current setting; save writes `is_shared`. Shared events carry a small "Shared" marker in
+the event list. Existing events stayed private (`false`) when the column was added.
+
+Shared events in County Galway reach the public through the anon-only view `public_galway_key_events`
+(`event_type, year, event_date`: no notes, ids, apiary or place), which the research embed on tcbc.ie reads. See
+`tcbc-wordpress-research-widget.md` (Key events on the embed) and `embed-key-events-plan.md`. Unsharing or deleting an
+event removes it from the view at once. The privacy policy (Data Sharing → Key Events) says the same.
 
 ## UI — Entry Point 1: Chart Overlay (Quick-Add)
 
@@ -78,7 +95,8 @@ For each event in the selected years:
 
 | File | Purpose |
 |------|---------|
-| `src/components/research/KeyEventsOverlay.tsx` | New: shared overlay — toggle, annotation builder, inline quick-add form, event list |
+| `src/components/research/KeyEventsOverlay.tsx` | New: shared overlay — toggle, inline quick-add form (with the share checkbox), event list |
+| `src/lib/key-event-annotations.ts` | `buildEventAnnotations` (moved here 07/12/2026 so the public embed draws the same lines) |
 | `src/components/research/GDDDataTab.tsx` | Modify: integrate events toggle + pass annotations to chart |
 | `src/components/research/ForagingHoursTab.tsx` | Modify: integrate events toggle + pass annotations to chart |
 | `src/hooks/useRecordsData.ts` | Modify: fetch key_events alongside other records |

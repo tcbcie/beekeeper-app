@@ -314,6 +314,29 @@ view goes back to the first 15. Each "Show 15 more" makes the content taller, wh
 `embed-auto-height-plan.md` and `embed-table-page-size-15-plan.md` (06/12/2026; the page was made smaller
 because inside tcbc.ie's 760 px column the embed shows the phone cards, about 150 px each). The signed-in Research → GDD Data tab is not paged.
 
+### Key events on the embed (07/12/2026)
+
+Beekeepers can share a key event ("First Swarm", "Honey Supers On" …) from Research → GDD Data; see
+`key-events.md`. Shared events in the Galway bounding box are published through the view
+**`public_galway_key_events`** (migration `20261207100000_public_galway_key_events.sql`):
+
+- Columns: `event_type, year, event_date` only. No notes, ids, apiary or place.
+- Same bounding box as `public_galway_gdd` (latitude 53.00–53.80, longitude -10.20 to -8.30), checked live before applying.
+- Not `security_invoker`: it reads `key_events` as its owner, so anon sees shared rows while `key_events` stays closed.
+  `SELECT` is granted to `anon` only (`authenticated` has none).
+
+In `PublicGDDTab` (regions listed in its `KEY_EVENTS_VIEWS`, Galway only):
+
+- The embed loads the rows for the selected accumulation years. A failed load hides Events silently.
+- **Merge:** one entry per event type and year, at the earliest shared date, so several sharers add no extra lines.
+- **Events** button next to **Temp** on the Accumulation chart (48 px, amber when on), off by default and shown only
+  when the selected years have a shared event. Nothing shared yet means no button; that is expected.
+- When on, the chart draws one dashed line per entry with `buildEventAnnotations` (`src/lib/key-event-annotations.ts`,
+  the same lines, colours and 14 px labels as the app). Colours follow the years the chart actually drew.
+- Under the chart, a read-only list "Events shared by Galway beekeepers": year colour dot, event type, date
+  ("12 May 2026"). It adds height only while Events is on; the height reporter sends it on as usual.
+- Events are not on the Phenology chart or in the phenology feed.
+
 ## Files
 
 ### Created
@@ -324,6 +347,8 @@ because inside tcbc.ie's 760 px column the embed shows the phone cards, about 15
 - `src/app/embed/research/[region]/page.tsx` — Mode B route
 - `docs/features/tcbc-wordpress-research-widget.md` — this document
 - `public_galway_gdd` view (applied via Supabase MCP — see CLAUDE.md)
+- `public_galway_key_events` view and `key_events.is_shared` (`supabase/migrations/20261207100000_public_galway_key_events.sql`)
+- `src/lib/key-event-annotations.ts` — event lines shared with the signed-in GDD Data screen
 
 ### Modified
 - `src/lib/gdd.ts` — comment header pointing at the Mode A widget copy

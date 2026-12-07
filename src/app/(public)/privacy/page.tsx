@@ -69,6 +69,7 @@ const sections: PrivacySection[] = [
       { label: 'No Selling', desc: 'We do not sell or trade your personal information' },
       { label: 'Service Providers', desc: 'The companies listed under "Services We Use" handle data on our behalf so that HiveCraic can work' },
       { label: 'Consent Only', desc: 'Anything beyond that is shared only with your explicit consent' },
+      { label: 'Key Events', desc: "If you choose to share a key event, its type and date are shown on HiveCraic's public research pages for your region, such as on tcbc.ie, without your notes, name or apiary." },
       { label: 'Legal Requirements', desc: 'When required by law or legal process' },
       { label: 'Safety', desc: 'To protect rights, property, or safety of users' },
     ],

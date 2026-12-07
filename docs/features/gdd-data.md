@@ -183,6 +183,14 @@ const response = await fetch(
 - No records: Shows "No GDD records yet" with link to add records
 - No filter results: Shows "No records match your filters"
 
+## Key Events and Sharing
+
+The **Events** button on the accumulation chart shows the beekeeper's key events as dashed lines
+(`src/components/research/KeyEventsOverlay.tsx`, lines built by `src/lib/key-event-annotations.ts`). Since 07/12/2026
+each event can be shared, opt-in, with the checkbox "Share on public research pages" in the event form. Shared
+events in Galway appear on the public research embed on tcbc.ie as event type and date only (never notes, name or
+apiary). See `key-events.md` and `tcbc-wordpress-research-widget.md`.
+
 ## Access Control
 
 - Available in Research section

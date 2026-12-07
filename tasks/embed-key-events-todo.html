@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Key events on the public research embed</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  pre { background: #f5f7f5; border: 1px solid #d8e3da; padding: .8rem; border-radius: 6px; overflow-x: auto; line-height: 1.35; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+  .note { background: #fff8e6; border-left: 4px solid #d99a1e; padding: .5rem .8rem; }
+</style>
+</head>
+<body>
+<h1>Key events on the public research embed</h1>
+<p>Brief: <code>docs/features/embed-key-events-plan.md</code> (approved 07/12/2026, all four section 8 defaults).
+This plan follows it and keeps to its scope.</p>
+
+<h2>Checked before planning (live database, 07/12/2026)</h2>
+<ul>
+  <li>The MCP is connected to project <code>tbhofdmfzwibysnnssnx</code>.</li>
+  <li>Live <code>public_galway_gdd</code> box: latitude 53.00&ndash;53.80, longitude -10.20 to -8.30. <strong>Same as the brief</strong>, so the SQL in 3.1 is used as written.</li>
+  <li><code>key_events</code>: 12 rows, no <code>is_shared</code> column, owner-only RLS for select, insert, update and delete. The existing update policy already covers the new column.</li>
+  <li><code>public_galway_gdd</code> is owned by <code>postgres</code> and is not <code>security_invoker</code>. The new view will be the same.</li>
+  <li><code>public_galway_key_events</code> does not exist yet.</li>
+</ul>
+
+<h2>Design (hivecraic-frontend-design + mobile-screen)</h2>
+<p><strong>App form (beekeeper at home or at the apiary, recording a key event).</strong> A full-width checkbox row under Notes, with the whole row as a 48 px tap area: <code>CheckboxInput</code> (the existing primitive) inside a <code>&lt;label&gt;</code>. The wording is exactly as in brief 3.2. Shared events get a small "Shared" marker (14 px text, sentence case) in the event list.</p>
+<pre>
+ Date [ 12/05/2026 ]  Event type [ First Swarm v ]  Notes [ ........ ]
+ +--------------------------------------------------------------------+
+ | [ ] Share on public research pages                                  |
+ |     The event type and date appear on HiveCraic's public pages for  |
+ |     your region, such as on tcbc.ie. Your notes, name and apiary    |
+ |     are never shown.                                                |
+ +--------------------------------------------------------------------+
+ [ Save ]
+
+ 12 May 2026  First Swarm  Shared   - note...           [edit] [delete]
+</pre>
+<p><strong>Embed (tcbc.ie visitor, phone or desktop).</strong> An <strong>Events</strong> pill next to <strong>Temp</strong> on the Accumulation chart, styled like Temp. It uses the same off style, amber when on like the app's Events button, the <code>CalendarDays</code> icon and 48 px height. It is off by default and shown only when the selected years have a shared event. When on, the lines are drawn and a read-only list appears under the chart:</p>
+<pre>
+ Years: (2026) (2025) ...   [Temp]  [Events]
+ [ accumulation chart with dashed event lines ]
+ Events shared by Galway beekeepers
+  * First Swarm        12 May 2026      (* = year colour dot)
+  * Honey Supers On     3 Jun 2026
+</pre>
+<p>Plain rows, no cards, no controls. The list adds height only while Events is on; the existing <code>ResizeObserver</code> reports it to tcbc.ie automatically.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done"><strong>1. Migration.</strong> Write <code>supabase/migrations/20261207100000_public_galway_key_events.sql</code> (brief 3.1 SQL), apply it through the MCP, and run the 4 verification queries. Also check that every existing row is <code>false</code> (D1).</li>
+  <li class="done"><strong>2. Shared annotation builder.</strong> New <code>src/lib/key-event-annotations.ts</code> holding <code>buildEventAnnotations</code> and its colour list, unchanged in behaviour. It takes <code>{ event_date, year, type }</code>. <code>KeyEventsOverlay</code> imports it and maps its events to that shape. <code>GDDDataTab</code> and <code>ForagingHoursTab</code> only use <code>useKeyEvents</code>, so their imports don't change. No visible change in the app.</li>
+  <li class="done"><strong>3. Share switch</strong> in <code>KeyEventsOverlay</code>:
+    <ul>
+      <li>add <code>is_shared</code> to the <code>KeyEvent</code> type and the select</li>
+      <li><code>isShared</code> form state: unticked for a new event, current value on edit, reset with the form</li>
+      <li>written on insert and update</li>
+      <li>the checkbox row with the 3.2 wording word for word</li>
+      <li>a "Shared" marker in the event list</li>
+    </ul></li>
+  <li class="done"><strong>4. Embed</strong> in <code>PublicGDDTab</code>:
+    <ul>
+      <li>load <code>event_type, year, event_date</code> from <code>public_galway_key_events</code> for the selected accumulation years, using the embed's existing client. Only for the Galway region, since that is the only view. A failed load hides Events silently.</li>
+      <li>merge to one entry per type and year, keeping the earliest date</li>
+      <li>the Events pill (off by default; shown only if entries exist)</li>
+      <li>annotations in the chart options when on</li>
+      <li>the read-only list with a year colour dot and dates like "12 May 2026", with the date parsed manually to avoid the UTC shift</li>
+    </ul>
+    Colours follow the chart's own year order (the years actually drawn), so a line always matches its curve.</li>
+  <li class="done"><strong>5. Privacy.</strong> Add the 3.4 sentence word for word as a new item ("Research sharing") right after "Consent only" in the Data Sharing card. "Last updated" already reads December 2026, the release month, so it stays as it is.</li>
+  <li class="done"><strong>6. Docs.</strong>
+    <ul>
+      <li><code>tcbc-wordpress-research-widget.md</code>: Events on the embed and the view</li>
+      <li><code>key-events.md</code>: sharing, the new column, the builder's new home</li>
+      <li><code>gdd-data.md</code>: a short note on sharing key events</li>
+      <li>brief status set to implemented</li>
+    </ul></li>
+  <li><strong>7. Owner.</strong>
+    <ul>
+      <li>run the build and tests</li>
+      <li>share one test event</li>
+      <li>check the app and the embed on a phone and on desktop, in light and dark</li>
+      <li>then commit in logical commits (migration; builder move; share switch; embed; privacy and docs), with no Co-Authored-By trailer</li>
+      <li>push only when you say so</li>
+    </ul></li>
+  <li><strong>8.</strong> Write the review section and the section 7 report.</li>
+</ul>
+
+<h2>Small choices within the brief</h2>
+<ul>
+  <li><strong>Colour order on the embed</strong> comes from the years the chart actually drew, not from the selected years. If one year's weather fails to load, those two differ and the colours would otherwise not match.</li>
+  <li><strong>View name</strong> is a constant in <code>PublicGDDTab</code> for the Galway region, not a new field in <code>embed-regions.ts</code>. Galway is the only region, and that file is outside the brief's list of changed files.</li>
+</ul>
+
+<h2>Review</h2>
+<h3>Changes (steps 1&ndash;6, 07/12/2026)</h3>
+<table>
+  <tr><th>Where</th><th>What</th></tr>
+  <tr><td><code>supabase/migrations/20261207100000_public_galway_key_events.sql</code></td><td>Brief 3.1 SQL as written (live box was the same). Applied through the MCP as <code>public_galway_key_events</code>.</td></tr>
+  <tr><td><code>src/lib/key-event-annotations.ts</code> (new)</td><td><code>buildEventAnnotations</code> and its colours, moved unchanged in behaviour. It takes <code>{ event_date, year, type }</code>.</td></tr>
+  <tr><td><code>src/components/research/KeyEventsOverlay.tsx</code></td><td>Imports the builder and maps its events to that shape (same 'Event' fallback). Adds <code>is_shared</code> to the type and select, the share checkbox row (48 px, wording word for word), saving on insert and update, the saved value on edit, and a "Shared" badge in the list.</td></tr>
+  <tr><td><code>src/components/embed/PublicGDDTab.tsx</code></td><td>Loads the Galway view for the selected years and merges to the earliest date per type and year. Adds the Events pill next to Temp (off by default, hidden with nothing shared or on a failed load), the chart annotations, and the read-only list "Events shared by Galway beekeepers".</td></tr>
+  <tr><td><code>src/app/(public)/privacy/page.tsx</code></td><td>The 3.4 sentence word for word, as a new "Key Events" item after "Consent Only" in Data Sharing. "Last updated" already reads December 2026.</td></tr>
+  <tr><td>Docs</td><td><code>key-events.md</code> (column, sharing section, builder's new home), <code>tcbc-wordpress-research-widget.md</code> (view and Events on the embed), <code>gdd-data.md</code> (sharing note), brief status.</td></tr>
+</table>
+
+<h3>Verification queries (after applying, 07/12/2026)</h3>
+<pre>
+is_shared column:      column_name=is_shared, data_type=boolean, column_default=false
+view columns:          event_type, year, event_date
+privileges:            anon_select=true, auth_select=false
+shared_now:            0
+existing rows (D1):    12 total, 0 shared
+anon REST view:        GET /rest/v1/public_galway_key_events?select=*  -&gt; 200 []
+anon REST key_events:  GET /rest/v1/key_events?select=id               -&gt; 200 [] (RLS)
+</pre>
+
+<h3>Differs from the brief</h3>
+<ul>
+  <li><strong><code>GDDDataTab.tsx</code> is unchanged.</strong> It only imports <code>useKeyEvents</code>, never <code>buildEventAnnotations</code>, so it had no import path to change. <code>ForagingHoursTab</code> is the same, and it now shows the share checkbox too, as it uses the same form.</li>
+  <li><strong>The Events pill is <code>amber-700</code> when on</strong>, not the app's <code>amber-500</code>. White on amber-500 is about 2:1 contrast, below the project's high-contrast rule. Shape, size and off style match Temp.</li>
+  <li><strong><code>aria-pressed</code></strong> on the Events pill, so screen readers hear whether it is on.</li>
+  <li><strong>Colours follow the years the chart drew</strong> (if a year's weather fails to load, the selected-years order would mismatch the curves).</li>
+  <li><strong>The view name</strong> lives in <code>PublicGDDTab</code> (<code>KEY_EVENTS_VIEWS</code>, Galway only), not in <code>embed-regions.ts</code>.</li>
+</ul>
+
+<h3>Lint</h3>
+<p>The changed files lint clean, apart from four <code>set-state-in-effect</code> warnings in <code>PublicGDDTab</code> and one in <code>KeyEventsOverlay</code>. All five were there before. The one my first draft added is fixed.</p>
+
+<h3>Owner checks</h3>
+<p><em>Waiting: build, tests, test event on phone and desktop (light and dark).</em></p>
+</body>
+</html>
