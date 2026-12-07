@@ -6,6 +6,7 @@ import { CalendarDays, Plus, Pencil, Trash2, Loader2, X } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { useConfirm } from '@/components/ui/ConfirmDialog'
+import CheckboxInput from '@/components/ui/CheckboxInput'
 import { buildEventAnnotations } from '@/lib/key-event-annotations'
 
 export interface KeyEvent {
@@ -15,6 +16,8 @@ export interface KeyEvent {
   event_date: string
   year: number
   notes: string | null
+  /** Shown on the public research pages for the event's region (type and date only) */
+  is_shared: boolean
   dropdown_values: { value: string } | { value: string }[]
 }
 
@@ -55,6 +58,7 @@ export function useKeyEvents({
   const [eventDate, setEventDate] = useState('')
   const [eventTypeId, setEventTypeId] = useState('')
   const [notes, setNotes] = useState('')
+  const [isShared, setIsShared] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
 
@@ -81,7 +85,7 @@ export function useKeyEvents({
     try {
       const { data, error } = await supabase
         .from('key_events')
-        .select('id, apiary_id, event_type_id, event_date, year, notes, dropdown_values(value)')
+        .select('id, apiary_id, event_type_id, event_date, year, notes, is_shared, dropdown_values(value)')
         .eq('user_id', userId)
         .eq('apiary_id', apiaryId)
         .order('event_date', { ascending: false })
@@ -128,6 +132,7 @@ export function useKeyEvents({
     setEventDate('')
     setEventTypeId('')
     setNotes('')
+    setIsShared(false)
     setEditingId(null)
     setShowForm(false)
   }
@@ -137,6 +142,7 @@ export function useKeyEvents({
     setEventDate(evt.event_date)
     setEventTypeId(evt.event_type_id)
     setNotes(evt.notes || '')
+    setIsShared(evt.is_shared)
     setShowForm(true)
   }
 
@@ -155,6 +161,7 @@ export function useKeyEvents({
             event_date: eventDate,
             year,
             notes: notes.trim() || null,
+            is_shared: isShared,
           })
           .eq('id', editingId)
 
@@ -175,6 +182,7 @@ export function useKeyEvents({
             event_date: eventDate,
             year,
             notes: notes.trim() || null,
+            is_shared: isShared,
           })
 
         if (error) {
@@ -292,6 +300,22 @@ export function useKeyEvents({
                 className="min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               />
             </div>
+            {/* Opt-in, per event: the whole row is the tap area (48px) */}
+            <label htmlFor="key-event-share" className="basis-full flex items-start gap-3 min-h-12 py-2 cursor-pointer">
+              <CheckboxInput
+                id="key-event-share"
+                checked={isShared}
+                onChange={(e) => setIsShared(e.target.checked)}
+                aria-describedby="key-event-share-help"
+                className="mt-0.5 shrink-0"
+              />
+              <span>
+                <span className="block text-base font-medium text-foreground">Share on public research pages</span>
+                <span id="key-event-share-help" className="block text-sm text-text-secondary">
+                  The event type and date appear on HiveCraic&apos;s public pages for your region, such as on tcbc.ie. Your notes, name and apiary are never shown.
+                </span>
+              </span>
+            </label>
             <Button
               onClick={handleSave}
               disabled={!eventDate || !eventTypeId || saving}
@@ -318,6 +342,11 @@ export function useKeyEvents({
                     {new Date(evt.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </span>
                   <span className="font-medium text-foreground truncate">{getEventTypeName(evt)}</span>
+                  {evt.is_shared && (
+                    <span className="shrink-0 px-1.5 rounded bg-forest-100 text-forest-800 dark:bg-forest-900/40 dark:text-forest-300 text-sm">
+                      Shared
+                    </span>
+                  )}
                   {evt.notes && <span className="text-sm text-text-tertiary truncate">— {evt.notes}</span>}
                 </div>
                 {/* 48px tap areas with spoken labels (they were about 21px, C7b-05) */}
