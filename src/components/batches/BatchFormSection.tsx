@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { useToast } from '@/components/ui/Toast'
 import Button from '@/components/ui/Button'
 import IconButton from '@/components/ui/IconButton'
+import ToggleRow from '@/components/ui/ToggleRow'
 import NotificationStatusCard from '@/components/NotificationStatusCard'
 import BatchGraftsSection from '@/components/batches/BatchGraftsSection'
 import { ChevronDown, ChevronUp, Loader2, MessageCircle, Mic, Minus, Plus, Square } from 'lucide-react'
@@ -662,28 +663,21 @@ export default function BatchFormSection({ userId, queens, apiaries, hives, seal
  {/* Rearing Group Toggle */}
  {isInRearingGroup && (
  <div className="md:col-span-2 bg-surface-elevated dark:bg-surface-elevated p-4 rounded-lg border border-border">
- <div className="flex items-center justify-between">
- <div>
- <h4 className="text-sm font-semibold text-foreground">Group Batch</h4>
- <p className="text-sm text-text-tertiary">Link this batch to a rearing group</p>
- </div>
- <label className="relative inline-flex items-center cursor-pointer">
- <input
- type="checkbox"
+ {/* The whole row is the tap target (48 px), not just the switch */}
+ <ToggleRow
+ id="group-batch"
+ label="Group Batch"
+ description="Link this batch to a rearing group"
  checked={isGroupBatch}
- onChange={(e) => {
- if (e.target.checked) {
+ onChange={(checked) => {
+ if (checked) {
  // Default to first group
  setFormData({...formData, rearing_group_id: allRearingGroups[0]?.id || ''})
  } else {
  setFormData({...formData, rearing_group_id: '', mating_apiary_id: ''})
  }
  }}
- className="sr-only peer"
  />
- <div className="w-11 h-6 bg-surface-secondary peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-amber-300 dark:peer-focus:ring-amber-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-border after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
- </label>
- </div>
 
  {/* Group Selector - only if 2+ groups */}
  {isGroupBatch && allRearingGroups.length > 1 && (

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Group batch switch: 48 px row</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  pre { background: #f5f7f5; border: 1px solid #d8e3da; padding: .8rem; border-radius: 6px; line-height: 1.35; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+</style>
+</head>
+<body>
+<h1>Group batch switch: 48 px row</h1>
+
+<h2>Problem</h2>
+<p>In <code>src/components/batches/BatchFormSection.tsx:670</code> (batch form, shown when the beekeeper belongs to a rearing group), the "Group Batch" switch is a <code>&lt;label&gt;</code> wrapping only the 44&times;24 px switch. Its tap area is 24 px tall, half the 48 px minimum. The title and help text beside it can't be tapped. The hidden checkbox has no accessible name either: the heading is not tied to it.</p>
+
+<h2>Fix: use the existing <code>ToggleRow</code> primitive</h2>
+<p><code>src/components/ui/ToggleRow.tsx</code> is built for exactly this. The whole row is the label (at least 48 px), it uses the same switch look (track, knob, amber when on), and the checkbox gets an <code>aria-label</code> and <code>aria-describedby</code>.</p>
+<pre>
+ Before                                     After (whole row taps)
+ +--------------------------------------+   +--------------------------------------+
+ | Group Batch                  ( o)    |   | Group Batch                    ( o)  |
+ | Link this batch to a rearing group   |   | Link this batch to a rearing group   |
+ +--------------------------------------+   +--------------------------------------+
+   only the 24 px switch taps                 48 px+ row, title and text tap too
+</pre>
+<ul>
+  <li>Replace the header <code>div</code> (title, help text and hand-built switch) with:
+    <code>&lt;ToggleRow id="group-batch" label="Group Batch" description="Link this batch to a rearing group" checked={isGroupBatch} onChange={&hellip;} /&gt;</code></li>
+  <li>The <code>onChange</code> logic is the same as today: on picks the first rearing group, off clears the group and the mating location.</li>
+  <li>The panel around it and the "Rearing Group" selector below stay as they are.</li>
+  <li>The wording stays the same. The title becomes 16 px (from 14 px semibold), <code>ToggleRow</code>'s standard size, which is easier to read.</li>
+</ul>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Swap in <code>ToggleRow</code> and import it</li>
+  <li>You: on a phone, in a rearing group, open a new batch, tap the "Group Batch" title or text and check the switch flips, the group selector and mating location appear, and turning it off clears them</li>
+  <li class="done">Review section</li>
+</ul>
+
+<h2>Review</h2>
+<p>The hand-built switch (a 24 px tap area) is replaced by <code>ToggleRow</code> (<code>id="group-batch"</code>, unique in <code>src</code>), with the same wording and the same <code>onChange</code> logic. That is 1 import plus the block in <code>BatchFormSection.tsx</code>. The panel and the "Rearing Group" selector are unchanged. ESLint is clean on the file, as it was before.</p>
+</body>
+</html>
