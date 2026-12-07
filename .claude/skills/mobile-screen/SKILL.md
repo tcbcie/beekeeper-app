@@ -46,6 +46,8 @@ Background: `docs/features/mobile-native-feel-review-plan.md`.
 - Use `dvh`, never `vh` or `min-h-screen`.
 - Anything fixed to an edge clears the safe area. Near the bottom, use `.above-bottom-nav`, `.pb-bottom-nav` or `--bottom-nav-inset`.
 - Inputs are at least 16px. Number fields set `inputMode`. Single-line fields in a flow set `enterKeyHint`.
+- Every field's label sits above it (block-level) and is tied to it with `htmlFor`/`id` from `useId()`, or use the `FieldLabel` primitive. An untied label leaves the field unnamed for screen readers.
+- In a `flex`/`flex-wrap` form, give each field's wrapper and its `<select>`/`<input>` `max-w-full`. A `<select>` is as wide as its longest option and otherwise spills off a phone (GDD filters, key event form).
 
 ## Never changes
 
