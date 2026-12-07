@@ -52,8 +52,9 @@ use the `-500`/`-600` classes as usual and judge contrast by that rule, not by t
 to `-700`: it is not covered, so it draws *lighter* (amber-700 about 5:1). Red has no correction: white text or icons
 on red use `bg-red-700` with `hover:bg-red-800` (red-500 is 3.8:1).
 Chart.js labels, badges and inline `style` colours bypass those CSS corrections, so measure white text on them
-yourself. On the chart year palette (`YEAR_COLORS`): white on the 80% label fill is about 2–3:1; on the solid line
-colour it is 3.3:1 green, 3.56:1 orange, 4.6–5.4:1 blue, purple and pink.
+yourself. On the chart year palette (`YEAR_COLORS`): white on the 80% label fill is about 2–3:1, and on the -600
+line colour 3.3:1 green, 3.56:1 orange, 4.6–5.4:1 blue, purple and pink, so neither carries white text. Number badges
+use the -700 `badge` shade (`eventBadgeColour` in `src/lib/key-event-annotations.ts`, 5.0–7.0:1).
 
 **Selections are green** (forest). Do not invent new colours; add a token to `globals.css` if one is truly missing, with a dark-mode value.
 
