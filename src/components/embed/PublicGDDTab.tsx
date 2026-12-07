@@ -36,7 +36,7 @@ function fetchRegionArchive(region: string, year: number): Promise<OpenMeteoDail
 }
 import { useState, useEffect, useCallback, useMemo, useRef, useId } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Thermometer, Loader2, Filter, BarChart3, Table, TrendingUp, Flower2 } from 'lucide-react'
+import { Thermometer, Loader2, Filter, BarChart3, Table, TrendingUp, Flower2, CalendarDays } from 'lucide-react'
 import VegetationInfoModal from '@/components/shared/VegetationInfoModal'
 import {
   Chart as ChartJS,
@@ -53,6 +53,7 @@ import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { themeChartOptions, isDarkMode } from '@/lib/chart-theme'
 import annotationPlugin from 'chartjs-plugin-annotation'
 import { Bar, Line } from 'react-chartjs-2'
+import { buildEventAnnotations, type EventMarker } from '@/lib/key-event-annotations'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend, ChartDataLabels, annotationPlugin)
 
@@ -99,6 +100,15 @@ const YEAR_COLORS = [
   { bg: 'rgba(168, 85, 247, 0.8)', border: 'rgb(147, 51, 234)' },
   { bg: 'rgba(236, 72, 153, 0.8)', border: 'rgb(219, 39, 119)' },
 ]
+
+// Anon-readable shared key events (event type, year and date only) for each region that has them
+const KEY_EVENTS_VIEWS: Record<string, string> = { galway: 'public_galway_key_events' }
+
+/** "12 May 2026" from "YYYY-MM-DD", parsed by hand (new Date() reads it as UTC midnight) */
+function formatEventDate(dateStr: string) {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+}
 
 interface PublicGDDTabProps {
   /** Supabase view name to query (e.g. 'public_galway_gdd') */
@@ -157,6 +167,48 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
   const [currentYear] = useState(() => new Date().getFullYear())
   const availableAccumulationYears = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4]
   const [selectedAccumulationYears, setSelectedAccumulationYears] = useState<number[]>([currentYear, currentYear - 1])
+
+  // Key events shared by beekeepers in the region, for the selected accumulation years
+  const keyEventsView = KEY_EVENTS_VIEWS[region]
+  const [sharedEvents, setSharedEvents] = useState<EventMarker[]>([])
+  const [showEvents, setShowEvents] = useState(false)
+
+  useEffect(() => {
+    // With no view or no years there is nothing to load; visibleEvents below shows none
+    if (!keyEventsView || selectedAccumulationYears.length === 0) return
+    let cancelled = false
+    const fetchSharedEvents = async () => {
+      try {
+        const { data, error } = await supabase
+          .from(keyEventsView)
+          .select('event_type, year, event_date')
+          .in('year', selectedAccumulationYears)
+        if (cancelled) return
+        if (error) {
+          // A failed load hides Events; the rest of the embed carries on
+          console.error('Error fetching shared key events:', error)
+          setSharedEvents([])
+          return
+        }
+        // One entry per event type and year, at the earliest shared date (as for phenology events)
+        const earliest = new Map<string, EventMarker>()
+        for (const row of (data as { event_type: string; year: number; event_date: string }[]) || []) {
+          const key = `${row.event_type}|${row.year}`
+          const seen = earliest.get(key)
+          if (!seen || row.event_date < seen.event_date) {
+            earliest.set(key, { event_date: row.event_date, year: row.year, type: row.event_type })
+          }
+        }
+        setSharedEvents([...earliest.values()].sort((a, b) => a.event_date.localeCompare(b.event_date)))
+      } catch (err) {
+        if (cancelled) return
+        console.error('Error fetching shared key events:', err)
+        setSharedEvents([])
+      }
+    }
+    fetchSharedEvents()
+    return () => { cancelled = true }
+  }, [keyEventsView, selectedAccumulationYears])
 
   // Fetch public records for the region
   const fetchRecords = useCallback(async () => {
@@ -540,6 +592,19 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
 
   const hasMonthlyTemps = Object.keys(monthlyTemps).length > 0
 
+  // Event colours follow the years the chart actually drew, so each line matches its curve
+  const eventYearOrder = useMemo(() => accumulationData.map(d => d.year), [accumulationData])
+  // Only the selected years (an earlier load may still hold a year that was just deselected)
+  const visibleEvents = useMemo(
+    () => (keyEventsView ? sharedEvents.filter(e => selectedAccumulationYears.includes(e.year)) : []),
+    [keyEventsView, sharedEvents, selectedAccumulationYears]
+  )
+  const eventAnnotations = useMemo(
+    () => buildEventAnnotations(visibleEvents, selectedAccumulationYears, eventYearOrder),
+    [visibleEvents, selectedAccumulationYears, eventYearOrder]
+  )
+  const eventsOn = showEvents && visibleEvents.length > 0
+
   const accumulationChartOptions = useMemo(() => themeChartOptions({
     responsive: true,
     maintainAspectRatio: false,
@@ -559,6 +624,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
         },
       },
       datalabels: { display: false },
+      ...(eventsOn ? { annotation: { annotations: eventAnnotations } } : {}),
     },
     scales: {
       y: {
@@ -581,7 +647,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
         ticks: { maxRotation: 0 },
       },
     },
-  }, isDark), [showTemperature, hasMonthlyTemps, isDark])
+  }, isDark), [showTemperature, hasMonthlyTemps, isDark, eventsOn, eventAnnotations])
 
   const toggleYear = (year: number) => {
     setSelectedYears(prev =>
@@ -833,6 +899,23 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                   <Thermometer size={12} />
                   Temp
                 </button>
+                {/* Only when the selected years have a shared event */}
+                {visibleEvents.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowEvents(!showEvents)}
+                    aria-pressed={showEvents}
+                    className={`min-h-12 min-w-12 px-2 py-0.5 text-sm rounded-full transition-colors flex items-center gap-1 ${
+                      showEvents
+                        ? 'bg-amber-700 text-white'
+                        : 'bg-surface-secondary text-text-secondary hover:bg-surface-elevated'
+                    }`}
+                    title="Show key events shared by local beekeepers"
+                  >
+                    <CalendarDays size={12} />
+                    Events
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -859,6 +942,25 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                   {currentGDD !== null && ` Current year: ${currentGDD} GDD as of today.`}
                 </p>
               </div>
+              {/* Read-only list, so the dates can be read on a phone where the rotated labels are small */}
+              {eventsOn && (
+                <div className="mt-4 pt-4 border-t border-border">
+                  <h3 className="text-base font-medium text-foreground mb-2">Events shared by {regionLabel} beekeepers</h3>
+                  <ul className="space-y-1">
+                    {visibleEvents.map(evt => {
+                      const yearIdx = eventYearOrder.indexOf(evt.year)
+                      const colour = YEAR_COLORS[yearIdx >= 0 ? yearIdx % YEAR_COLORS.length : 0].border
+                      return (
+                        <li key={`${evt.type}|${evt.year}`} className="flex items-center gap-2 text-sm">
+                          <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: colour }} />
+                          <span className="font-medium text-foreground">{evt.type}</span>
+                          <span className="text-text-secondary tabular-nums">{formatEventDate(evt.event_date)}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
             </>
           )}
 
