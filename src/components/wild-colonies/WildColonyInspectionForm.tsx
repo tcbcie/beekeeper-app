@@ -493,7 +493,7 @@ export default function WildColonyInspectionForm({
               <Button
                 type="button"
                 onClick={handleRemoveImage}
-                className="absolute -top-2 -right-2 flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center bg-red-700 text-white rounded-full p-1 hover:bg-red-800"
+                className="absolute -top-2 -right-2 flex min-h-12 min-w-12 items-center justify-center bg-red-700 text-white rounded-full p-1 hover:bg-red-800"
               >
                 <X size={14} />
               </Button>
@@ -518,14 +518,14 @@ export default function WildColonyInspectionForm({
         <Button
           type="submit"
           disabled={submitting || uploading}
-          className="px-6 py-2 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium min-h-[44px] disabled:opacity-50"
+          className="px-6 py-2 bg-amber-600 dark:bg-amber-500 text-white rounded-lg hover:bg-amber-700 dark:hover:bg-amber-600 font-medium min-h-12 disabled:opacity-50"
         >
           {submitting || uploading ? 'Saving...' : isEditing ? 'Update' : 'Save'} Inspection
         </Button>
         <Button
           type="button"
           onClick={onCancel}
-          className="px-6 py-2 bg-surface-secondary text-text-primary rounded-lg hover:bg-surface-elevated font-medium min-h-[44px]"
+          className="px-6 py-2 bg-surface-secondary text-text-primary rounded-lg hover:bg-surface-elevated font-medium min-h-12"
         >
           Cancel
         </Button>

@@ -156,7 +156,7 @@ export default function InspectionStepper({
                 // been opened. The two used to coincide; now that a step ahead
                 // can be tapped, dressing it as greyed-out would tell this
                 // audience the control is dead when it works.
-                className={`flex h-full min-h-[44px] w-full flex-col items-center justify-center gap-1 rounded-md border px-0.5 py-2 sm:px-1 transition-colors touch-manipulation disabled:cursor-not-allowed ${
+                className={`flex h-full min-h-12 w-full flex-col items-center justify-center gap-1 rounded-md border px-0.5 py-2 sm:px-1 transition-colors touch-manipulation disabled:cursor-not-allowed ${
                   isActive
                     ? 'border-forest-800 bg-forest-800 text-white'
                     : isVisited

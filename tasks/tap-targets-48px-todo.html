@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; 44 px tap targets to 48 px</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+</style>
+</head>
+<body>
+<h1>44 px tap targets to 48 px</h1>
+
+<h2>Problem</h2>
+<p>The project minimum is 48 px (<code>mobile-screen</code> and <code>ui</code> skills). A search for <code>min-h-[44px]</code>, <code>min-h-[2.75rem]</code> and <code>*-11</code> found 7 targets at 44 px.</p>
+
+<h2>Checked first: is there a central rule? (lesson from the amber correction)</h2>
+<p><code>Button</code> adds <code>.fj-btn</code>, whose <code>min-height: 3rem</code> is inside <code>:where()</code>, which has zero specificity. So a <code>min-h-[44px]</code> class on the element <em>wins</em>, and these buttons really are 44 px. Nothing in <code>globals.css</code> lifts them. The <code>w-11</code>/<code>h-11</code> hits are a logo and the visual tracks of toggle switches, not tap areas, so they are left out.</p>
+
+<h2>Change: <code>-[44px]</code> / <code>-[2.75rem]</code> &rarr; <code>-12</code> (48 px), nothing else</h2>
+<table>
+  <tr><th>File:line</th><th>Target</th><th>Now</th><th>After</th></tr>
+  <tr><td><code>src/app/dashboard/submit-colony/page.tsx:413, 450</code></td><td>Remove-photo &times; (location photo, colony photo)</td><td><code>min-h-[2.75rem] min-w-[2.75rem]</code></td><td><code>min-h-12 min-w-12</code> (as in <code>WildColoniesTab</code>)</td></tr>
+  <tr><td><code>src/components/wild-colonies/WildColonyInspectionForm.tsx:496</code></td><td>Remove-photo &times;</td><td><code>min-h-[2.75rem] min-w-[2.75rem]</code></td><td><code>min-h-12 min-w-12</code></td></tr>
+  <tr><td><code>src/components/wild-colonies/WildColonyInspectionForm.tsx:521, 528</code></td><td>"Save Inspection" and "Cancel"</td><td><code>min-h-[44px]</code></td><td><code>min-h-12</code></td></tr>
+  <tr><td><code>src/components/hive/BulkTreatmentModal.tsx:196</code></td><td>"Show all products" checkbox row (the label is the tap area)</td><td><code>min-h-[44px]</code></td><td><code>min-h-12</code></td></tr>
+  <tr><td><code>src/components/records/forms/InspectionStepper.tsx:159</code></td><td>Inspection step buttons</td><td><code>min-h-[44px]</code></td><td><code>min-h-12</code> (each holds a number and a title, so most are already taller; this guarantees it)</td></tr>
+</table>
+<p>The remove-photo buttons grow by 4 px at the photo's corner. Nothing else moves.</p>
+
+<h2>Noticed, not in scope</h2>
+<p><code>src/components/batches/BatchFormSection.tsx:670</code>: the "Group Batch" switch's label wraps only the 44&times;24 px switch, so its tap area is <strong>24 px tall</strong>, smaller than any of the above. <code>ToggleRow</code> already solves this with a 48 px row. That fix would change the layout, so it is a separate change.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Change the 7 targets above</li>
+  <li>You: check Submit Colony and a wild colony inspection (photo &times;, Save/Cancel), Bulk Treatment's checkbox row and the inspection stepper on a phone</li>
+  <li class="done">Review section</li>
+</ul>
+
+<h2>Review</h2>
+<p>All 7 targets changed as planned, size class only (7 lines in 4 files). No <code>min-h-[44px]</code> or <code>min-h-[2.75rem]</code> remains in <code>src</code>. The "Group Batch" switch (24 px tap area) is still open as a separate change.</p>
+</body>
+</html>

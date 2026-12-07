@@ -193,7 +193,7 @@ export default function BulkTreatmentModal({
             ))}
             <option value={OTHER}>Other (specify below)</option>
           </select>
-          <label className="flex items-center gap-2 mt-2 cursor-pointer min-h-[44px]">
+          <label className="flex items-center gap-2 mt-2 cursor-pointer min-h-12">
             <input type="checkbox" checked={showAllProducts}
               onChange={(e) => setShowAllProducts(e.target.checked)}
               className="w-4 h-4 rounded border-border text-forest-600 focus:ring-forest-500" />
