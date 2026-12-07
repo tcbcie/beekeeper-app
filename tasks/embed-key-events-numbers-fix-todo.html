@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Numbered key event labels all visible and readable</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+  .b { display: inline-block; min-width: 24px; text-align: center; padding: 2px 5px; border-radius: 4px; color: #fff; font: bold 14px system-ui; }
+</style>
+</head>
+<body>
+<h1>Numbered key event labels: all visible and readable</h1>
+<p>Brief: <code>docs/features/embed-key-events-numbers-fix-plan.md</code> (fix to <code>388613c7</code>). This plan follows it and keeps to its scope.</p>
+
+<h2>Root causes (from the brief)</h2>
+<ol>
+  <li><strong>Hidden numbers.</strong> For these vertical lines <code>position: 'start'</code> is the <em>bottom</em> of the chart. Row 0 sat on the x-axis and the rows below it (<code>yAdjust = row * 22</code>) fell outside the chart area.</li>
+  <li><strong>Low contrast.</strong> The badges used the -600 line colours, so white 14 px bold text was 3.30:1 on green, 3.56:1 on orange and 4.60:1 on pink.</li>
+</ol>
+
+<h2>Changes</h2>
+<ul>
+  <li><code>src/lib/key-event-annotations.ts</code>, <code>buildNumberedAnnotations</code>:
+    <ul>
+      <li>label <code>position: 'end'</code> (the top of the chart)</li>
+      <li><code>yAdjust = row * 22</code>, unchanged (downwards)</li>
+      <li>the line keeps its -600 colour</li>
+      <li>the label's <code>backgroundColor</code> becomes the new -700 badge colour</li>
+      <li>if your browser check shows row 0 clipped at the top, I'll add the brief's offset (<code>4 + row * 22</code>)</li>
+    </ul></li>
+  <li><strong>Colours:</strong> a <code>badge</code> shade (-700, the brief's table) is added to each year colour, and a new exported <code>eventBadgeColour(year, chartYearOrder)</code> returns it. <code>eventYearColour</code> stays for the lines and is now used only inside the helper, so it's no longer exported.</li>
+  <li><code>src/components/embed/PublicGDDTab.tsx</code>: the list badges call <code>eventBadgeColour</code>. That's two lines: the import and the call. Nothing else in the list changes.</li>
+  <li>Docs: the key events section of <code>tcbc-wordpress-research-widget.md</code>; brief status.</li>
+</ul>
+<table>
+  <tr><th>Year colour</th><th>Line (unchanged)</th><th>Badge (new)</th><th>White text</th></tr>
+  <tr><td>green</td><td>rgb(22, 163, 74)</td><td><span class="b" style="background:rgb(21,128,61)">6</span> rgb(21, 128, 61)</td><td>5.02:1</td></tr>
+  <tr><td>orange (2026 today)</td><td>rgb(234, 88, 12)</td><td><span class="b" style="background:rgb(194,65,12)">6</span> rgb(194, 65, 12)</td><td>5.18:1</td></tr>
+  <tr><td>blue</td><td>rgb(37, 99, 235)</td><td><span class="b" style="background:rgb(29,78,216)">6</span> rgb(29, 78, 216)</td><td>6.70:1</td></tr>
+  <tr><td>purple</td><td>rgb(147, 51, 234)</td><td><span class="b" style="background:rgb(126,34,206)">6</span> rgb(126, 34, 206)</td><td>6.98:1</td></tr>
+  <tr><td>pink</td><td>rgb(219, 39, 119)</td><td><span class="b" style="background:rgb(190,24,93)">6</span> rgb(190, 24, 93)</td><td>6.04:1</td></tr>
+</table>
+<p>I recomputed the brief's contrast figures and they match. The name labels (the app), the row algorithm, the gap measurement and the list's structure don't change.</p>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Label position and badge colour in the helper; <code>eventBadgeColour</code></li>
+  <li class="done">List badges use <code>eventBadgeColour</code></li>
+  <li class="done">Docs and brief status</li>
+  <li>Separately, after this fix and in its own commit so D6 stays true: the <code>ui</code> skill's chart-palette note (badges now -700)</li>
+  <li class="done">You: build and tests; embed with Events on at 1280 px and 390 px, light and dark (D1&ndash;D5): all 11 numbers inside the chart, row 0 not clipped</li>
+  <li>Commit (no Co-Authored-By); push when you say</li>
+  <li class="done">Review section and the section 7 report</li>
+</ul>
+
+<h2>Review</h2>
+<p><strong>Done (07/12/2026):</strong> in the helper, numbered labels use <code>position: 'end'</code> (row 0 at the top, <code>yAdjust = row * 22</code> unchanged). Badges get <code>backgroundColor: eventBadgeColour()</code>, from a new -700 <code>badge</code> shade per year colour. Lines keep <code>eventYearColour()</code> (-600), which is now internal. In <code>PublicGDDTab.tsx</code> the list badges use <code>eventBadgeColour</code> (import and call). The name labels, the row algorithm, the gap and the list structure are unchanged. Docs and the brief status are updated. <code>npm run typecheck</code> is clean, and ESLint shows only the four known warnings.</p>
+<p><strong>Your checks (07/12/2026):</strong> build and tests pass, and the embed with Events on is fine at 1280 px and 390 px, light and dark. Row 0 is not clipped, so the optional 4 px offset (brief 3.1) was not needed.</p>
+<p><strong>Differs from the brief:</strong> nothing. <code>eventYearColour</code> is no longer exported, since only the helper's lines use it now.</p>
+</body>
+</html>

@@ -54,7 +54,7 @@ import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { themeChartOptions, isDarkMode } from '@/lib/chart-theme'
 import annotationPlugin from 'chartjs-plugin-annotation'
 import { Bar, Line } from 'react-chartjs-2'
-import { buildEventAnnotations, eventYearColour, type EventMarker } from '@/lib/key-event-annotations'
+import { buildEventAnnotations, eventBadgeColour, type EventMarker } from '@/lib/key-event-annotations'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend, ChartDataLabels, annotationPlugin)
 
@@ -971,7 +971,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                         <span
                           aria-hidden="true"
                           className="inline-flex min-w-6 shrink-0 items-center justify-center rounded px-1.5 py-0.5 text-sm font-bold text-white tabular-nums"
-                          style={{ backgroundColor: eventYearColour(evt.year, eventYearOrder) }}
+                          style={{ backgroundColor: eventBadgeColour(evt.year, eventYearOrder) }}
                         >
                           {i + 1}
                         </span>

@@ -1,13 +1,14 @@
 // Chart.js annotations for key events on the GDD accumulation chart. Shared by the signed-in
 // Research → GDD Data screen (KeyEventsOverlay) and the public research embed (PublicGDDTab).
 
-// Colours for different years — must match the charts' palette (GDDDataTab, PublicGDDTab)
+// Colours for different years — must match the charts' palette (GDDDataTab, PublicGDDTab).
+// `badge` is the -700 shade for white numbers (at least 5:1); the -600 `border` gives only 3.3:1 on green.
 const YEAR_COLORS = [
-  { bg: 'rgba(34, 197, 94, 0.8)', border: 'rgb(22, 163, 74)' },
-  { bg: 'rgba(249, 115, 22, 0.8)', border: 'rgb(234, 88, 12)' },
-  { bg: 'rgba(59, 130, 246, 0.8)', border: 'rgb(37, 99, 235)' },
-  { bg: 'rgba(168, 85, 247, 0.8)', border: 'rgb(147, 51, 234)' },
-  { bg: 'rgba(236, 72, 153, 0.8)', border: 'rgb(219, 39, 119)' },
+  { bg: 'rgba(34, 197, 94, 0.8)', border: 'rgb(22, 163, 74)', badge: 'rgb(21, 128, 61)' },
+  { bg: 'rgba(249, 115, 22, 0.8)', border: 'rgb(234, 88, 12)', badge: 'rgb(194, 65, 12)' },
+  { bg: 'rgba(59, 130, 246, 0.8)', border: 'rgb(37, 99, 235)', badge: 'rgb(29, 78, 216)' },
+  { bg: 'rgba(168, 85, 247, 0.8)', border: 'rgb(147, 51, 234)', badge: 'rgb(126, 34, 206)' },
+  { bg: 'rgba(236, 72, 153, 0.8)', border: 'rgb(219, 39, 119)', badge: 'rgb(190, 24, 93)' },
 ]
 
 /** The fields an event line needs: its date (YYYY-MM-DD), year and type name. */
@@ -92,7 +93,8 @@ export function buildEventAnnotations(
 
 /**
  * Numbered labels (public research embed): event n in the array is labelled "n", so a list in the same order can
- * name it. Every event gets its own line. Labels sit upright at the top of the chart and stack downwards so none
+ * name it. Every event gets its own line. Labels sit upright at the top of the chart ('end': for these vertical
+ * lines 'start' is the bottom, which hid every row below the first) and stack downwards so none
  * overlap: each takes the lowest row where every label already placed is at least minLabelGapTicks ticks away
  * (for dates in order this is "the row's last label is far enough to the left"; with several years the list
  * starts again in January, so the whole row is checked).
@@ -116,7 +118,7 @@ function buildNumberedAnnotations(
     if (row === -1) row = rows.push([]) - 1
     rows[row].push(tickIndex)
 
-    // The line's own (solid) colour, so the badge matches its line and reads better than the translucent fill
+    // The line keeps its year colour (-600); its badge uses the darker -700 shade so white numbers read
     const colour = eventYearColour(evt.year, chartYearOrder)
 
     annotations[`event_${i}`] = {
@@ -129,9 +131,9 @@ function buildNumberedAnnotations(
       label: {
         display: true,
         content: String(i + 1),
-        position: 'start' as const,
+        position: 'end' as const,
         rotation: 0,
-        backgroundColor: colour,
+        backgroundColor: eventBadgeColour(evt.year, chartYearOrder),
         color: '#fff',
         // 14px: the app's text floor (the brief's 13px is below it); two digits still fit the 26px badge width
         font: { size: 14, weight: 'bold' as const },
@@ -145,8 +147,17 @@ function buildNumberedAnnotations(
   return annotations
 }
 
-/** A year's colour (solid), for anything that must match its event lines, e.g. the embed's numbered list badges. */
-export function eventYearColour(year: number, chartYearOrder: number[]) {
+function yearColours(year: number, chartYearOrder: number[]) {
   const yearIdx = chartYearOrder.indexOf(year)
-  return YEAR_COLORS[yearIdx >= 0 ? yearIdx % YEAR_COLORS.length : 0].border
+  return YEAR_COLORS[yearIdx >= 0 ? yearIdx % YEAR_COLORS.length : 0]
+}
+
+/** A year's line colour (solid, -600), as the chart draws that year's curve and event lines. */
+function eventYearColour(year: number, chartYearOrder: number[]) {
+  return yearColours(year, chartYearOrder).border
+}
+
+/** A year's badge colour (-700) for white numbers: the chart's number labels and the embed's list badges. */
+export function eventBadgeColour(year: number, chartYearOrder: number[]) {
+  return yearColours(year, chartYearOrder).badge
 }

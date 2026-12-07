@@ -336,13 +336,17 @@ In `PublicGDDTab` (regions listed in its `KEY_EVENTS_VIEWS`, Galway only):
 - **Numbered lines** (since 07/12/2026, `embed-key-events-numbers-plan.md`): the embed calls the helper with
   `{ labels: 'numbers', minLabelGapTicks }`, so each line carries a number (1, 2, 3 … in list order: by date, earlier
   years first, same-day events by name), not its name. Full names overlapped in spring and were unreadable on a phone.
-  The numbers are upright bold 14 px badges at the top of the chart, on the line's solid colour. They stack into rows
-  22 px apart: each takes the lowest row where every badge is at least `minLabelGapTicks` weekly ticks away.
+  The numbers are upright bold 14 px badges at the top of the chart (label `position: 'end'`: for these vertical
+  lines `'start'` is the bottom, which hid every row below the first until `embed-key-events-numbers-fix-plan.md`).
+  They stack downwards in rows 22 px apart: each takes the lowest row where every badge is at least
+  `minLabelGapTicks` weekly ticks away. The dashed lines keep the -600 year colours; the badges use the -700 shade
+  (`eventBadgeColour`: green rgb(21, 128, 61), orange rgb(194, 65, 12), blue rgb(29, 78, 216), purple
+  rgb(126, 34, 206), pink rgb(190, 24, 93)), so white text is 5.0–7.0:1.
   `minLabelGapTicks` = ticks a 26 px badge needs at the chart's current width, measured after each layout by a small
   Chart.js plugin (`eventLabelGap`): about 7 on a phone, 3 in tcbc.ie's 760 px column. The signed-in GDD Data chart
   keeps its name labels (the helper's default).
 - Under the chart, a read-only numbered list (`<ol>`) "Events shared by Galway beekeepers": a number badge matching
-  the line (year colour, at least 24 px wide, `aria-hidden`, as the `<ol>` gives screen readers the number), event
+  the line's badge (-700 year colour, at least 24 px wide, `aria-hidden`, as the `<ol>` gives screen readers the number), event
   type, date ("12 May 2026"). It adds height only while Events is on; the height reporter sends it on as usual.
 - Events are not on the Phenology chart or in the phenology feed.
 
