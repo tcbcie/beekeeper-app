@@ -31,6 +31,8 @@ interface DropdownValue {
   is_active: boolean
   /** Key event types only: observation (can be shared publicly) or management (always private) */
   key_event_kind: 'observation' | 'management' | null
+  /** Optional help text; for key event types the definition shown under Event Type */
+  description: string | null
   created_at?: string
 }
 
@@ -54,12 +56,14 @@ export default function DropdownManagement() {
     value: string
     display_order: number
     key_event_kind: '' | 'observation' | 'management'
+    definition: string
   }>({
     value: '',
     display_order: 0,
     key_event_kind: '',
+    definition: '',
   })
-  // The Kind choice applies to key event types only
+  // The Kind and Definition fields apply to key event types only
   const isKeyEventCategory =
     categories.find(c => c.id === editingValue.categoryId)?.category_key === 'key_event_type'
 
@@ -75,6 +79,7 @@ export default function DropdownManagement() {
           display_order,
           is_active,
           key_event_kind,
+          description,
           created_at
         )
       `)
@@ -127,6 +132,7 @@ export default function DropdownManagement() {
       value: valueFormData.value,
       display_order: valueFormData.display_order,
       key_event_kind: isKeyEventCategory ? valueFormData.key_event_kind || null : null,
+      description: isKeyEventCategory ? valueFormData.definition.trim() || null : null,
     }
 
     try {
@@ -191,6 +197,7 @@ export default function DropdownManagement() {
       value: value.value,
       display_order: value.display_order,
       key_event_kind: value.key_event_kind ?? '',
+      definition: value.description ?? '',
     })
   }
 
@@ -230,6 +237,7 @@ export default function DropdownManagement() {
       value: '',
       display_order: 0,
       key_event_kind: '',
+      definition: '',
     })
   }
 
@@ -242,7 +250,7 @@ export default function DropdownManagement() {
             <Button
               onClick={() => {
                 setEditingValue({ categoryId: '__new__', value: null })
-                setValueFormData({ value: '', display_order: 0, key_event_kind: '' })
+                setValueFormData({ value: '', display_order: 0, key_event_kind: '', definition: '' })
               }}
               tone="success"
             >
@@ -417,6 +425,25 @@ export default function DropdownManagement() {
                   </SelectField>
                 </div>
               )}
+              {isKeyEventCategory && (
+                <div className="md:col-span-3">
+                  <FieldLabel htmlFor="dropdown-value-definition">
+                    Definition
+                  </FieldLabel>
+                  <TextInput
+                    id="dropdown-value-definition"
+                    type="text"
+                    value={valueFormData.definition}
+                    onChange={(e) => setValueFormData({ ...valueFormData, definition: e.target.value })}
+                    className="text-base"
+                    placeholder="Record the date …"
+                    aria-describedby="dropdown-value-definition-hint"
+                  />
+                  <p id="dropdown-value-definition-hint" className="mt-1 text-sm text-text-secondary">
+                    Shown under Event Type. Start with &lsquo;Record the date…&rsquo;
+                  </p>
+                </div>
+              )}
             </div>
             <div className="flex gap-2">
               <Button
@@ -431,7 +458,7 @@ export default function DropdownManagement() {
                 type="button"
                 onClick={() => {
                   setEditingValue({ categoryId: '', value: null })
-                  setValueFormData({ value: '', display_order: 0, key_event_kind: '' })
+                  setValueFormData({ value: '', display_order: 0, key_event_kind: '', definition: '' })
                 }}
                 tone="neutral"
                 size="sm"

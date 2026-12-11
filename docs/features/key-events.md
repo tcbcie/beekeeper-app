@@ -33,7 +33,14 @@ Uses the existing `dropdown_categories` / `dropdown_values` mechanism. Since 11/
 | 200–260 | Honey supers on, Honey supers off, Queen caging start, Varroa treatment start, Varroa treatment end, First virgin queen hatched (rearing batch), First mated queen | Management | — |
 
 Turnover Observed is retired (inactive): it was ambiguous and never used. Plant flowering is not a key event type; it
-is recorded as vegetation in GDD records. The definitions are not yet shown in the form (a later brief).
+is recorded as vegetation in GDD records.
+
+**Definitions in the form (11/12/2026, `key-event-type-definitions-plan.md`):** each type's definition is stored in
+`dropdown_values.description` (migration `20261211120000_key_event_type_definitions.sql`; the management types have
+one too, e.g. "Record the date the first super goes on."). Choosing a type in the quick-add form shows its definition
+as one full-width 16 px line under the fields, tied to the Event Type select with `aria-describedby`; no type, or a
+type without one, shows no line. Admins edit it in Settings → Dropdown Management (optional "Definition" field, key
+event types only; empty saves null). Not on the public embed: the view does not expose it.
 Review and reasons: `key-event-types-review-plan.md`; migration `20261211100000_key_event_types_review.sql`.
 
 ### New table: `key_events`

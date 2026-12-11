@@ -27,6 +27,8 @@ interface EventTypeOption {
   value: string
   /** Only observation types can be shared publicly; management and unclassified types stay private */
   key_event_kind: 'observation' | 'management' | null
+  /** What to record for this type ("Record the date …"), shown under the fields; null when none */
+  description: string | null
 }
 
 interface KeyEventsOverlayProps {
@@ -76,6 +78,8 @@ export function useKeyEvents({
   // instead of silently unsharing it on save: the public view only passes observations anyway.
   const selectedType = eventTypes.find(t => t.id === eventTypeId)
   const canShare = !selectedType || selectedType.key_event_kind === 'observation'
+  // The chosen type's definition, so beekeepers record the same thing (none until a type is chosen)
+  const typeDefinition = selectedType?.description?.trim() || null
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
 
@@ -84,7 +88,7 @@ export function useKeyEvents({
     const fetchTypes = async () => {
       const { data: values, error } = await supabase
         .from('dropdown_values')
-        .select('id, value, key_event_kind, dropdown_categories!inner(category_key)')
+        .select('id, value, key_event_kind, description, dropdown_categories!inner(category_key)')
         .eq('dropdown_categories.category_key', 'key_event_type')
         .eq('is_active', true)
         .order('display_order')
@@ -94,7 +98,7 @@ export function useKeyEvents({
         return
       }
 
-      setEventTypes((values || []).map(({ id, value, key_event_kind }) => ({ id, value, key_event_kind })))
+      setEventTypes((values || []).map(({ id, value, key_event_kind, description }) => ({ id, value, key_event_kind, description })))
     }
     fetchTypes()
   }, [])
@@ -327,6 +331,7 @@ export function useKeyEvents({
               <select
                 id={`${fieldId}-type`}
                 value={eventTypeId}
+                aria-describedby={typeDefinition ? `${fieldId}-type-help` : undefined}
                 onChange={(e) => {
                   setEventTypeId(e.target.value)
                   // A management type is never shared: untick so the choice is not carried over
@@ -351,6 +356,13 @@ export function useKeyEvents({
                 className="max-w-full min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               />
             </div>
+            {/* Full width under the fields, not inside the Event Type wrapper: there a long line would widen the
+                field and make the row jump each time the type changes */}
+            {typeDefinition && (
+              <p id={`${fieldId}-type-help`} className="basis-full text-base text-text-secondary">
+                {typeDefinition}
+              </p>
+            )}
             {/* Opt-in, per event, observation types only: the whole row is the tap area (48px) */}
             {canShare ? (
               <label htmlFor={shareId} className="basis-full flex items-start gap-3 min-h-12 py-2 cursor-pointer">

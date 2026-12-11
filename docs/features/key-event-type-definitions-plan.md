@@ -1,6 +1,6 @@
 # Feature: Show key event type definitions in the form
 **Date:** 11/12/2026
-**Status:** Proposal, for the owner's decisions in section 8 (then a handover brief)
+**Status:** Approved 11/12/2026 with all four recommendations; implemented (see `tasks/key-event-type-definitions-todo.html`)
 
 > **For the coding agent, once approved.** Follow this plan as approved and finish with the report in section 7.
 > Project rules apply as usual: plan in `tasks/`, check in with the owner before starting, use the

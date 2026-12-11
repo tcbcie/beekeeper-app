@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Show key event type definitions in the form</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  pre { background: #f5f7f5; border: 1px solid #d8e3da; padding: .8rem; border-radius: 6px; line-height: 1.35; overflow-x: auto; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+</style>
+</head>
+<body>
+<h1>Show key event type definitions in the form</h1>
+<p>Brief: <code>docs/features/key-event-type-definitions-plan.md</code>. This plan assumes its four recommendations: a general <code>description</code> column, definitions for management types too, nothing on the public embed, and the section 3.4 texts as written.</p>
+
+<h2>Checked before planning</h2>
+<ul>
+  <li>Only <code>KeyEventsOverlay.tsx</code> picks a key event type, and it already loads <code>id, value, key_event_kind</code> itself. Adding <code>description</code> is one more column in that query.</li>
+  <li>Dropdown Management's value form already shows a Kind field for <code>key_event_type</code> only (<code>isKeyEventCategory</code>), so Definition sits next to it and follows the same save rule.</li>
+  <li><code>dropdown_categories</code> has its own <code>description</code>, a different table. The value form's state gets its own field, so the two never mix.</li>
+  <li>The public view selects only <code>event_type, year, event_date</code>, so the new column cannot reach the embed.</li>
+</ul>
+
+<h2>Changes</h2>
+<ol>
+  <li><strong>Migration</strong> <code>supabase/migrations/20261211120000_key_event_type_definitions.sql</code>, applied through the MCP:
+    <ul>
+      <li>add <code>dropdown_values.description text</code>;</li>
+      <li>fill the 23 active key event types by name (brief 3.4), using a temp table, an explicit <code>DROP</code>, and a guard that stops the migration unless all 23 match.</li>
+    </ul>
+  </li>
+  <li><strong>Key event form</strong> (<code>KeyEventsOverlay.tsx</code>): load <code>description</code>. When the chosen type has one, show it as a full-width line between Notes and the share row (16&nbsp;px, <code>text-text-secondary</code>), and point the select's <code>aria-describedby</code> at it.</li>
+  <li><strong>Dropdown Management</strong>: an optional Definition text field for key event types, with the hint "Shown under Event Type. Start with 'Record the date…'". It saves the text trimmed, or null when empty, and null for other categories.</li>
+  <li><strong>Docs:</strong> <code>key-events.md</code> says where the definitions now live and that the form shows them. The brief's status is updated.</li>
+</ol>
+<pre>
+Date        [ 12/04/2026 ]
+Event Type  [ First brood              v ]
+Notes       [                            ]
+Record the date the first eggs or open brood are seen in spring.
+[x] Share on public research pages ...
+[ Save ]
+</pre>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Migration via MCP, file saved, verification queries</li>
+  <li class="done">KeyEventsOverlay: the definition line</li>
+  <li class="done">DropdownManagement: the Definition field</li>
+  <li class="done">Typecheck and lint</li>
+  <li class="done">Docs and brief status</li>
+  <li>Owner: build, tests, and phone and desktop checks in light and dark</li>
+  <li class="done">Review section</li>
+</ul>
+<h2>Review</h2>
+<ul>
+  <li><strong>Database:</strong> <code>dropdown_values.description</code> was added and applied through the MCP. All 23 active key event types have their definition. Turnover Observed (inactive) and every other dropdown value have none. The public view does not mention the column.</li>
+  <li><strong>Key event form:</strong> loads <code>description</code>. When a type is chosen, its definition shows as a full-width 16&nbsp;px line between Notes and the share row, and the select's <code>aria-describedby</code> points at it.</li>
+  <li><strong>Dropdown Management:</strong> an optional Definition field for key event types (full width, with a hint). It saves the text trimmed, or null when empty, and null for other categories.</li>
+  <li><strong>Checks:</strong> the typecheck is clean, and lint shows only the two known <code>set-state-in-effect</code> warnings.</li>
+  <li><strong>Differs from the brief:</strong> nothing.</li>
+</ul>
+</body>
+</html>
