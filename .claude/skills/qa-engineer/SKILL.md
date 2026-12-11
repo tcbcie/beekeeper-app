@@ -63,7 +63,8 @@ user to test it in the browser instead):
 - `npx eslint <changed files>` — no new errors or warnings on the lines you changed (CI lints the whole project
   with `npm run lint`). Known pre-existing warnings to leave alone unless the task is about them:
   `react-hooks/set-state-in-effect` in the data-loading effects of `src/components/embed/PublicGDDTab.tsx` and
-  `src/components/research/KeyEventsOverlay.tsx`, and the `fetchCategories()` effect in
+  `src/components/research/KeyEventsOverlay.tsx`, `src/components/research/GDDDataTab.tsx` (6) and
+  `src/components/research/ForagingHoursTab.tsx` (1), and the `fetchCategories()` effect in
   `src/components/settings/DropdownManagement.tsx`. If unsure whether a warning is new, lint the committed version
   without touching the working tree: `git show HEAD:<file> | npx eslint --stdin --stdin-filename <file>`.
 - **Never run any tests** (full suite or single files); prompt the user to run them.

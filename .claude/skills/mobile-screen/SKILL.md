@@ -26,7 +26,7 @@ Background: `docs/features/mobile-native-feel-review-plan.md`.
 ## Lists
 
 - Rows or compact cards. No cards inside cards.
-- No sideways-scrolling table on a field screen.
+- No sideways-scrolling table on a field screen. Data tables elsewhere (research, embeds) follow the approved pattern: a real `<table>` from 640px, the same rows stacked below it, never sideways scrolling (`KeyEventsTable`; owner decision 11/12/2026, even when a brief asks for a scrolling table).
 - Filters sit behind one control showing how many are active. The exception is a filter people switch constantly while working: the record type buttons on Records stay on show, because a beekeeper moves between inspections, varroa checks and treatments at each apiary.
 
 ## Feedback and state

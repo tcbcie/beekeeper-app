@@ -55,6 +55,11 @@ Chart.js labels, badges and inline `style` colours bypass those CSS corrections,
 yourself. On the chart year palette (`YEAR_COLORS`): white on the 80% label fill is about 2–3:1, and on the -600
 line colour 3.3:1 green, 3.56:1 orange, 4.6–5.4:1 blue, purple and pink, so neither carries white text. Number badges
 use the -700 `badge` shade (`eventBadgeColour` in `src/lib/key-event-annotations.ts`, 5.0–7.0:1).
+Chart annotation interactions (chartjs-plugin-annotation): a tap on a phone arrives as `mousemove` (`enter`) and then
+`click`, so a `click` handler must only *show* a tooltip, never toggle it (a toggle hides it at once); hide on
+`leave`. Give tooltip labels multi-line `content` (an array) so they fit a phone chart about 300 px wide, and open
+them towards the middle. Handlers that return `true` redraw without a React re-render (see the markers in
+`key-event-annotations.ts`).
 
 **Selections are green** (forest). Do not invent new colours; add a token to `globals.css` if one is truly missing, with a dark-mode value.
 
