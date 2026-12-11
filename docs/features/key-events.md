@@ -21,9 +21,11 @@ Uses the existing `dropdown_categories` / `dropdown_values` mechanism. Since 11/
 | 30 | First brood | Observation | the first eggs or open brood are seen in spring |
 | 40 | First capped drone brood | Observation | the first capped drone cells are seen |
 | 50 | First drones seen | Observation | the first adult drones are seen flying or at the entrance |
+| 55 | Spring flow start | Observation | the spring flow (e.g. dandelion, sycamore, hawthorn) clearly starts adding weight (added 11/12/2026) |
 | 60 | First queen cups with eggs | Observation | an egg or larva is first seen in a queen cup (swarm preparation begins) |
 | 70 | First capped swarm cell | Observation | the first capped queen cell made for swarming is seen |
 | 80 | First swarm | Observation | the first swarm issues (own colonies or seen nearby) |
+| 85 | Spring flow end | Observation | the spring flow stops adding weight (added 11/12/2026, `20261211130000_key_event_types_spring_flow.sql`) |
 | 90 / 95 | June gap start / June gap end | Observation | incoming nectar stops (no fresh nectar, weight flat or falling) / resumes |
 | 100 / 110 | Main flow start / Main flow end | Observation | the main summer flow (e.g. bramble, clover) clearly starts / stops adding weight |
 | 120 | First drone eviction | Observation | workers are first seen dragging drones out |
