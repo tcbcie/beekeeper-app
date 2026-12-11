@@ -65,9 +65,11 @@ export function useKeyEvents({
   const [eventTypeId, setEventTypeId] = useState('')
   const [notes, setNotes] = useState('')
   const [isShared, setIsShared] = useState(false)
-  // Shown until a type is chosen; then only observation types can be shared
-  const selectedKind = eventTypes.find(t => t.id === eventTypeId)?.key_event_kind
-  const canShare = !eventTypeId || selectedKind === 'observation'
+  // Shown until a type is chosen; then only observation types can be shared. A type missing from the
+  // list (types still loading, failed to load, or since deactivated) keeps the event's own setting
+  // instead of silently unsharing it on save: the public view only passes observations anyway.
+  const selectedType = eventTypes.find(t => t.id === eventTypeId)
+  const canShare = !selectedType || selectedType.key_event_kind === 'observation'
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
 

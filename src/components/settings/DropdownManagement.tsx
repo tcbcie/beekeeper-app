@@ -131,12 +131,19 @@ export default function DropdownManagement() {
 
     try {
       if (editingValue.value) {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('dropdown_values')
           .update(payload)
           .eq('id', editingValue.value.id)
+          .select('id')
 
         if (error) throw error
+        // RLS (admins only) or a delete elsewhere can match no row without an error
+        if (!data || data.length === 0) {
+          toast.error('Value not updated: it may have been deleted, or you no longer have admin rights. Refresh and try again.')
+          fetchCategories()
+          return
+        }
       } else {
         const { error } = await supabase
           .from('dropdown_values')
