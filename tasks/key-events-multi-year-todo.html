@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Key events over several years on the GDD charts</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  pre { background: #f5f7f5; border: 1px solid #d8e3da; padding: .8rem; border-radius: 6px; line-height: 1.35; overflow-x: auto; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+</style>
+</head>
+<body>
+<h1>Key events over several years on the GDD charts</h1>
+<p>The brief is <code>/opt/projects/tcbcie/docs/hivecraic-key-events-multi-year-brief.md</code>, parts 1&ndash;5. The design is in <code>docs/features/key-events-multi-year-plan.md</code>, with the owner's decisions in its section 6.</p>
+
+<h2>What it looks like</h2>
+<pre>
+ GDD                                   &#9675; = number badge in the year's colour
+ 600 |                         2026 ___----
+     |                 (4)----(4)  _--         (4) 2025 on the 2025 curve
+ 400 |          ___---- 2025 __--                 (4) 2026 on the 2026 curve
+     |    __---     __---                       ---- faint grey join: flat = same warmth
+   0 +----+----+----+----+----+----+---
+     Jan  Feb  Mar  Apr  May  Jun  Jul   &larr; a label on every month
+ A flat line between the same event in different years means it came at the same warmth (GDD), whatever the date.
+
+ #  Event              2025              2026               Difference
+ 4  First drones seen  2 Apr &middot; 410 GDD   19 Apr &middot; 455 GDD    17 days later &middot; +45 GDD
+</pre>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done"><code>key-event-annotations.ts</code>: <code>numberEventTypes</code>, markers mode (marker, joining line, hover/tap guide and tooltip), names mode labelled with number and name; remove numbers mode</li>
+  <li class="done"><code>KeyEventsTable.tsx</code>: a table on &ge; 640 px and stacked rows on a phone, Difference only with two years</li>
+  <li class="done"><code>PublicGDDTab.tsx</code>: markers from <code>accumulationData</code>, the table in place of the <code>&lt;ol&gt;</code>, the flat-line sentence, and the <code>eventLabelGap</code> plugin removed</li>
+  <li class="done"><code>KeyEventsOverlay.tsx</code> (<code>useKeyEvents</code>): an optional <code>curves</code> parameter (markers when given); return the type numbers</li>
+  <li class="done"><code>GDDDataTab.tsx</code>: pass the curves, show the table and the sentence when Events is on</li>
+  <li class="done"><code>ForagingHoursTab.tsx</code>: lines labelled with number and name (from the hook)</li>
+  <li class="done">Month labels on the first tick of each month in all three charts</li>
+  <li class="done"><code>tests/lib/key-event-annotations.test.ts</code> (written, not run)</li>
+  <li class="done">Typecheck and lint</li>
+  <li class="done">Docs: <code>key-events.md</code>, <code>tcbc-wordpress-research-widget.md</code>, <code>gdd-data.md</code>, plan status</li>
+  <li>Owner: build and tests; checks at 360 px and desktop, light and dark, with 2025 + 2026 (the embed has 2026 events only today: a 2025 event added and removed for the check, or the signed-in screen)</li>
+  <li class="done">Review section</li>
+</ul>
+<h2>Review</h2>
+<ul>
+  <li><strong>Builder:</strong> <code>numberEventTypes</code>, markers mode (marker, joining line, guide and tooltip shown on hover or tap), names labelled with number and name; numbers mode removed.</li>
+  <li><strong>New table:</strong> <code>KeyEventsTable.tsx</code>, used by the embed and GDD Data. Foraging Hours shows number-and-name lines. Month labels are fixed in all three charts.</li>
+  <li><strong>Tests:</strong> <code>tests/lib/key-event-annotations.test.ts</code>, written but not run.</li>
+  <li><strong>Checks:</strong> the typecheck is clean, and lint shows only the 12 warnings that were already there (the counts match HEAD).</li>
+  <li><strong>Differs from the brief:</strong> the four agreed decisions (stacked rows on a phone, numbered markers on GDD Data, number-and-name labels on Foraging Hours, plain numbers in the tooltip). The GDD figures show one decimal at most (e.g. &ldquo;455.3 GDD&rdquo;) to meet the acceptance check.</li>
+</ul>
+</body>
+</html>

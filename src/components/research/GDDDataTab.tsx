@@ -22,6 +22,8 @@ import {
 import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { themeChartOptions, isDarkMode } from '@/lib/chart-theme'
 import annotationPlugin from 'chartjs-plugin-annotation'
+import KeyEventsTable from '@/components/research/KeyEventsTable'
+import type { EventCurves } from '@/lib/key-event-annotations'
 import { Bar, Line } from 'react-chartjs-2'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend, ChartDataLabels, annotationPlugin)
@@ -655,8 +657,25 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
     [selectedAccumulationYears]
   )
 
+  // Each year's daily curve: events become numbered markers on their own year's curve (GDD at the event's date)
+  const eventCurves = useMemo<EventCurves>(
+    () => Object.fromEntries(accumulationData.map(d => [d.year, d.data])),
+    [accumulationData]
+  )
+  // Table columns: the selected years the chart actually drew
+  const eventYears = useMemo(
+    () => gddChartYearOrder.filter(y => accumulationData.some(d => d.year === y)),
+    [gddChartYearOrder, accumulationData]
+  )
+
   // Key events overlay (hook must be called unconditionally)
-  const keyEvents = useKeyEvents({ userId, apiaryId: apiaryCoordsList[0]?.id, selectedYears: selectedAccumulationYears, chartYearOrder: gddChartYearOrder })
+  const keyEvents = useKeyEvents({
+    userId,
+    apiaryId: apiaryCoordsList[0]?.id,
+    selectedYears: selectedAccumulationYears,
+    chartYearOrder: gddChartYearOrder,
+    curves: eventCurves,
+  })
 
   // Accumulation chart data
   const accumulationChartData = useMemo(() => {
@@ -668,10 +687,10 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
     const labels: string[] = []
     const dayNumbers: number[] = []
     for (let day = 1; day <= 365; day += 7) {
-      const date = new Date(2024, 0, day) // Use 2024 as reference year
-      const month = date.getMonth()
-      const dayOfMonth = date.getDate()
-      labels.push(dayOfMonth === 1 || day === 1 ? monthLabels[month] : '')
+      const month = new Date(2024, 0, day).getMonth() // Use 2024 as reference year
+      // The first weekly tick of each month carries its name (a tick rarely falls on the 1st)
+      const prevMonth = day === 1 ? -1 : new Date(2024, 0, day - 7).getMonth()
+      labels.push(month !== prevMonth ? monthLabels[month] : '')
       dayNumbers.push(day)
     }
 
@@ -1178,11 +1197,23 @@ export default function GDDDataTab({ userId }: GDDDataTabProps) {
                   Compare how GDD accumulates throughout the year. Each line shows cumulative GDD from Jan 1.
                   {currentGDD !== null && ` Current year: ${currentGDD} GDD as of today.`}
                 </p>
+                {showEvents && keyEvents.markers.length > 0 && (
+                  <p className="mt-1 text-sm text-text-tertiary">
+                    A flat line between the same event in different years means it came at the same warmth (GDD), whatever the date.
+                  </p>
+                )}
               </div>
 
-              {/* Key events panel */}
+              {/* Key events: by type and year (the markers' numbers), then add, edit and delete */}
               {showEvents && (
-                <div className="mt-4 pt-4 border-t border-border">
+                <div className="mt-4 pt-4 border-t border-border space-y-4">
+                  <KeyEventsTable
+                    events={keyEvents.markers}
+                    years={eventYears}
+                    chartYearOrder={gddChartYearOrder}
+                    curves={eventCurves}
+                    typeNumbers={keyEvents.typeNumbers}
+                  />
                   {keyEvents.panel}
                 </div>
               )}

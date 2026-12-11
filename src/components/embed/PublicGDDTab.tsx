@@ -48,13 +48,13 @@ import {
   Title,
   Tooltip,
   Legend,
-  type Plugin,
 } from 'chart.js'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { themeChartOptions, isDarkMode } from '@/lib/chart-theme'
 import annotationPlugin from 'chartjs-plugin-annotation'
 import { Bar, Line } from 'react-chartjs-2'
-import { buildEventAnnotations, eventBadgeColour, type EventMarker } from '@/lib/key-event-annotations'
+import { buildEventAnnotations, numberEventTypes, type EventCurves, type EventMarker } from '@/lib/key-event-annotations'
+import KeyEventsTable from '@/components/research/KeyEventsTable'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend, ChartDataLabels, annotationPlugin)
 
@@ -104,12 +104,6 @@ const YEAR_COLORS = [
 
 // Anon-readable shared key events (event type, year and date only) for each region that has them
 const KEY_EVENTS_VIEWS: Record<string, string> = { galway: 'public_galway_key_events' }
-
-/** "12 May 2026" from "YYYY-MM-DD", parsed by hand (new Date() reads it as UTC midnight) */
-function formatEventDate(dateStr: string) {
-  const [y, m, d] = dateStr.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-}
 
 interface PublicGDDTabProps {
   /** Supabase view name to query (e.g. 'public_galway_gdd') */
@@ -515,10 +509,10 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
     const labels: string[] = []
     const dayNumbers: number[] = []
     for (let day = 1; day <= 365; day += 7) {
-      const date = new Date(2024, 0, day)
-      const month = date.getMonth()
-      const dayOfMonth = date.getDate()
-      labels.push(dayOfMonth === 1 || day === 1 ? monthLabels[month] : '')
+      const month = new Date(2024, 0, day).getMonth()
+      // The first weekly tick of each month carries its name (a tick rarely falls on the 1st)
+      const prevMonth = day === 1 ? -1 : new Date(2024, 0, day - 7).getMonth()
+      labels.push(month !== prevMonth ? monthLabels[month] : '')
       dayNumbers.push(day)
     }
 
@@ -603,23 +597,26 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
     () => (keyEventsView ? sharedEvents.filter(e => selectedAccumulationYears.includes(e.year)) : []),
     [keyEventsView, sharedEvents, selectedAccumulationYears]
   )
-  // How many weekly ticks a 26 px number badge needs at the chart's current width (about 7 on a phone, 3 in
-  // tcbc.ie's 760 px column), measured after each layout so it follows resizes. Only a change updates state.
-  const [labelGapTicks, setLabelGapTicks] = useState(3)
-  const labelGapPlugin = useMemo<Plugin<'line'>>(() => ({
-    id: 'eventLabelGap',
-    afterLayout: (chart) => {
-      const tickCount = chart.data.labels?.length ?? 0
-      const width = chart.chartArea?.width ?? 0
-      if (tickCount === 0 || width <= 0) return
-      const gap = Math.max(1, Math.ceil(26 / (width / tickCount)))
-      setLabelGapTicks(prev => (prev === gap ? prev : gap))
-    },
-  }), [])
-  // Lines carry numbers (the list under the chart names them): full names overlapped in spring and were unreadable on a phone
+  // The selected years the chart actually drew (table columns), and each year's daily curve for the GDD at an event
+  const eventYears = useMemo(
+    () => eventYearOrder.filter(y => selectedAccumulationYears.includes(y)),
+    [eventYearOrder, selectedAccumulationYears]
+  )
+  const eventCurves = useMemo<EventCurves>(
+    () => Object.fromEntries(accumulationData.map(d => [d.year, d.data])),
+    [accumulationData]
+  )
+  // One number per event type, the same in every year, on the markers and in the table
+  const eventTypeNumbers = useMemo(
+    () => numberEventTypes(visibleEvents, eventYears),
+    [visibleEvents, eventYears]
+  )
+  // Numbered markers on each event's own year curve, joined across years (the table names them)
   const eventAnnotations = useMemo(
-    () => buildEventAnnotations(visibleEvents, selectedAccumulationYears, eventYearOrder, { labels: 'numbers', minLabelGapTicks: labelGapTicks }),
-    [visibleEvents, selectedAccumulationYears, eventYearOrder, labelGapTicks]
+    () => buildEventAnnotations(visibleEvents, eventYears, eventYearOrder, {
+      labels: 'markers', curves: eventCurves, typeNumbers: eventTypeNumbers,
+    }),
+    [visibleEvents, eventYears, eventYearOrder, eventCurves, eventTypeNumbers]
   )
   const eventsOn = showEvents && visibleEvents.length > 0
 
@@ -951,7 +948,7 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                 </div>
               ) : (
                 <div className="h-80">
-                  <Line data={accumulationChartData} options={accumulationChartOptions} plugins={[labelGapPlugin]} />
+                  <Line data={accumulationChartData} options={accumulationChartOptions} />
                 </div>
               )}
               <div className="mt-3 text-center">
@@ -959,27 +956,24 @@ export default function PublicGDDTab({ viewName, region, regionLabel }: PublicGD
                   Compare how GDD accumulates throughout the year. Each line shows cumulative GDD from Jan 1.
                   {currentGDD !== null && ` Current year: ${currentGDD} GDD as of today.`}
                 </p>
+                {eventsOn && (
+                  <p className="mt-1 text-sm text-text-tertiary">
+                    A flat line between the same event in different years means it came at the same warmth (GDD), whatever the date.
+                  </p>
+                )}
               </div>
-              {/* Read-only list, so the dates can be read on a phone where the rotated labels are small */}
-              {eventsOn && (
+              {/* The events by type and year; the same numbers as the markers, and the keyboard route to their details.
+                  Waits for the curves (no numbered types yet means an empty heading) */}
+              {eventsOn && eventTypeNumbers.size > 0 && (
                 <div className="mt-4 pt-4 border-t border-border">
                   <h3 className="text-base font-medium text-foreground mb-2">Events shared by {regionLabel} beekeepers</h3>
-                  <ol className="space-y-1">
-                    {visibleEvents.map((evt, i) => (
-                      <li key={`${evt.type}|${evt.year}`} className="flex items-center gap-2 text-sm">
-                        {/* Matches the number on the event's line; the <ol> gives screen readers the number */}
-                        <span
-                          aria-hidden="true"
-                          className="inline-flex min-w-6 shrink-0 items-center justify-center rounded px-1.5 py-0.5 text-sm font-bold text-white tabular-nums"
-                          style={{ backgroundColor: eventBadgeColour(evt.year, eventYearOrder) }}
-                        >
-                          {i + 1}
-                        </span>
-                        <span className="font-medium text-foreground">{evt.type}</span>
-                        <span className="text-text-secondary tabular-nums">{formatEventDate(evt.event_date)}</span>
-                      </li>
-                    ))}
-                  </ol>
+                  <KeyEventsTable
+                    events={visibleEvents}
+                    years={eventYears}
+                    chartYearOrder={eventYearOrder}
+                    curves={eventCurves}
+                    typeNumbers={eventTypeNumbers}
+                  />
                 </div>
               )}
             </>

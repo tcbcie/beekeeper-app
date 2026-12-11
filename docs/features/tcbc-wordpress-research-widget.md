@@ -334,7 +334,12 @@ In `PublicGDDTab` (regions listed in its `KEY_EVENTS_VIEWS`, Galway only):
 - **Merge:** one entry per event type and year, at the earliest shared date, so several sharers add no extra lines.
 - **Events** button next to **Temp** on the Accumulation chart (48 px, amber when on), off by default and shown only
   when the selected years have a shared event. Nothing shared yet means no button; that is expected.
-- When on, the chart draws one dashed line per entry with `buildEventAnnotations` (`src/lib/key-event-annotations.ts`)
+- **Since 11/12/2026 (`key-events-multi-year-plan.md`) the chart draws numbered markers on each year's curve**, joined
+  across years, with one number per event type, and `KeyEventsTable` replaces the list below (see `key-events.md`,
+  Annotation rendering). The text "A flat line between the same event in different years means it came at the same
+  warmth (GDD), whatever the date." shows under the chart. The numbered lines and the list described below are
+  history; `eventLabelGap` is removed. Every month now has an x-axis label.
+- (Before 11/12/2026) the chart drew one dashed line per entry with `buildEventAnnotations` (`src/lib/key-event-annotations.ts`)
   in the year's colour. Colours follow the years the chart actually drew.
 - **Numbered lines** (since 07/12/2026, `embed-key-events-numbers-plan.md`): the embed calls the helper with
   `{ labels: 'numbers', minLabelGapTicks }`, so each line carries a number (1, 2, 3 … in list order: by date, earlier

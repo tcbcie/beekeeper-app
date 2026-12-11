@@ -102,11 +102,16 @@ Both the GDD Data and Foraging Hours tabs gain a small "Events" toggle button (s
 
 ### Annotation rendering
 
-For each event in the selected years:
-- Vertical line annotation at the event's day-of-year x-axis position
-- `type: 'line'`, `scaleID: 'x'`, positioned at the nearest chart tick to the event's day-of-year
-- Dashed style (`borderDash: [4, 4]`)
-- Label with `rotation: 270` at the top showing event type name
+Since 11/12/2026 (`key-events-multi-year-plan.md`), each event type has **one number in every year**
+(`numberEventTypes`: earliest day of the year across the selected years, ties by name).
+- **GDD Data accumulation chart (markers):** each event is a numbered badge on its own year's curve, at the exact
+  day `(dayOfYear − 1) / 7` and that year's GDD on the date, in the year's -700 colour. A faint grey line joins the
+  same type across years: flat means the same warmth. Hover or tap shows a guide line and a tooltip
+  ("4 · First drones seen · 19 Apr 2026 · 455 GDD"). Events with no curve, or dated past it, are not drawn.
+  `KeyEventsTable` under the chart lists them by type and year (a table from 640 px, stacked rows on a phone), with
+  the difference when exactly two years are selected.
+- **Foraging Hours (no GDD axis):** dashed full-height lines as before, labelled "4 First drones seen".
+- Every month has an x-axis label (the first weekly tick of the month).
 
 ## UI — Entry Point 2: Records Page (Full Management)
 

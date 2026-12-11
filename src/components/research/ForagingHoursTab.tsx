@@ -274,10 +274,10 @@ export default function ForagingHoursTab({ userId }: ForagingHoursTabProps) {
     const labels: string[] = []
     const dayNumbers: number[] = []
     for (let day = 1; day <= 365; day += 7) {
-      const date = new Date(2024, 0, day)
-      const month = date.getMonth()
-      const dayOfMonth = date.getDate()
-      labels.push(dayOfMonth === 1 || day === 1 ? MONTH_LABELS[month] : '')
+      const month = new Date(2024, 0, day).getMonth()
+      // The first weekly tick of each month carries its name (a tick rarely falls on the 1st)
+      const prevMonth = day === 1 ? -1 : new Date(2024, 0, day - 7).getMonth()
+      labels.push(month !== prevMonth ? MONTH_LABELS[month] : '')
       dayNumbers.push(day)
     }
 

@@ -6,7 +6,7 @@ import Button from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { useConfirm } from '@/components/ui/ConfirmDialog'
 import CheckboxInput from '@/components/ui/CheckboxInput'
-import { buildEventAnnotations } from '@/lib/key-event-annotations'
+import { buildEventAnnotations, numberEventTypes, type EventCurves, type EventMarker } from '@/lib/key-event-annotations'
 import { useSubmitLock } from '@/hooks/useSubmitLock'
 import { firstOf } from '@/lib/embed'
 
@@ -35,6 +35,11 @@ interface KeyEventsOverlayProps {
   selectedYears: number[]
   /** Sorted year list used in the parent chart — needed to match colour indices */
   chartYearOrder: number[]
+  /**
+   * Each year's daily accumulation curve (GDD charts). Given: numbered markers on the curves; left out: full-height
+   * lines labelled with number and name (charts without a GDD axis, such as Foraging Hours).
+   */
+  curves?: EventCurves
 }
 
 /** The event's type name from the joined dropdown value (a to-one embed), or the fallback. */
@@ -47,6 +52,7 @@ export function useKeyEvents({
   apiaryId,
   selectedYears,
   chartYearOrder,
+  curves,
 }: KeyEventsOverlayProps) {
   const toast = useToast()
   const confirm = useConfirm()
@@ -134,14 +140,20 @@ export function useKeyEvents({
     [events, selectedYears]
   )
 
+  // The events as the chart builder and the events table need them
+  const markers = useMemo<EventMarker[]>(
+    () => filteredEvents.map(evt => ({ event_date: evt.event_date, year: evt.year, type: eventTypeName(evt, 'Event') })),
+    [filteredEvents]
+  )
+  // One number per event type, the same in every year and on every tab
+  const typeNumbers = useMemo(() => numberEventTypes(markers, selectedYears), [markers, selectedYears])
+
   // Annotations ready for chart consumption
   const annotations = useMemo(() =>
-    buildEventAnnotations(
-      filteredEvents.map(evt => ({ event_date: evt.event_date, year: evt.year, type: eventTypeName(evt, 'Event') })),
-      selectedYears,
-      chartYearOrder
-    ),
-    [filteredEvents, selectedYears, chartYearOrder]
+    buildEventAnnotations(markers, selectedYears, chartYearOrder, curves
+      ? { labels: 'markers', curves, typeNumbers }
+      : { labels: 'names', typeNumbers }),
+    [markers, selectedYears, chartYearOrder, curves, typeNumbers]
   )
 
   const resetForm = () => {
@@ -274,6 +286,8 @@ export function useKeyEvents({
 
   return {
     annotations,
+    markers,
+    typeNumbers,
     events: filteredEvents,
     loading,
     panel: (
