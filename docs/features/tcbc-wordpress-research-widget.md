@@ -316,11 +316,14 @@ because inside tcbc.ie's 760 px column the embed shows the phone cards, about 15
 
 ### Key events on the embed (07/12/2026)
 
-Beekeepers can share a key event ("First Swarm", "Honey Supers On" …) from Research → GDD Data; see
+Beekeepers can share an observation key event ("First swarm", "First drones seen" …) from Research → GDD Data; see
 `key-events.md`. Shared events in the Galway bounding box are published through the view
 **`public_galway_key_events`** (migration `20261207100000_public_galway_key_events.sql`):
 
 - Columns: `event_type, year, event_date` only. No notes, ids, apiary or place.
+- **Observations only** (since 11/12/2026, `20261211100000_key_event_types_review.sql`): the view also requires
+  `dropdown_values.key_event_kind = 'observation'`, so management events (supers on/off, varroa treatment, queen
+  rearing) never reach the embed, whatever their `is_shared` says. See `key-events.md` (Observation and management types).
 - Same bounding box as `public_galway_gdd` (latitude 53.00–53.80, longitude -10.20 to -8.30), checked live before applying.
 - Not `security_invoker`: it reads `key_events` as its owner, so anon sees shared rows while `key_events` stays closed.
   `SELECT` is granted to `anon` only (`authenticated` has none).
@@ -360,7 +363,7 @@ In `PublicGDDTab` (regions listed in its `KEY_EVENTS_VIEWS`, Galway only):
 - `src/app/embed/research/[region]/page.tsx` — Mode B route
 - `docs/features/tcbc-wordpress-research-widget.md` — this document
 - `public_galway_gdd` view (applied via Supabase MCP — see CLAUDE.md)
-- `public_galway_key_events` view and `key_events.is_shared` (`supabase/migrations/20261207100000_public_galway_key_events.sql`)
+- `public_galway_key_events` view and `key_events.is_shared` (`supabase/migrations/20261207100000_public_galway_key_events.sql`; observations only since `20261211100000_key_event_types_review.sql`)
 - `src/lib/key-event-annotations.ts` — event lines shared with the signed-in GDD Data screen
 
 ### Modified

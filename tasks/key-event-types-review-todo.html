@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &mdash; Key event types fit for public phenology</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2620; }
+  h1 { border-bottom: 3px solid #2f7a4d; padding-bottom: .4rem; }
+  h2 { margin-top: 2.2rem; color: #2f7a4d; border-bottom: 1px solid #d8e3da; padding-bottom: .3rem; }
+  code { background: #eef3ef; padding: .1rem .35rem; border-radius: 3px; }
+  pre { background: #f5f7f5; border: 1px solid #d8e3da; padding: .8rem; border-radius: 6px; line-height: 1.35; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d8e3da; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  ul.todo { list-style: none; padding-left: 0; } ul.todo li::before { content: "\2610  "; } ul.todo li.done::before { content: "\2611  "; }
+</style>
+</head>
+<body>
+<h1>Key event types fit for public phenology</h1>
+<p>Brief: <code>docs/features/key-event-types-review-plan.md</code>, approved 11/12/2026 with all four recommendations: Part A as proposed, unshare the 4 management events now, build Part B, definitions in the form later.</p>
+
+<h2>Checked before planning</h2>
+<ul>
+  <li><strong>Renames are safe.</strong> No code uses any of the 15 renamed names as an exact string. The "Honey Supers" and "Varroa Treatment" hits are other features' labels. A scan of every text column in <code>public</code> found these names only in <code>dropdown_values.value</code>, and key events reference their type by id.</li>
+  <li><strong>Where the type list comes from.</strong> The form loads types with <code>fetchDropdownValues('key_event_type')</code>, which returns only <code>{id, value}</code>, ordered by <code>display_order</code>.</li>
+  <li><strong>Who can edit.</strong> RLS on <code>dropdown_values</code> lets only admins insert, update and delete, so the new column follows the same rule.</li>
+  <li><strong>The view today</strong> joins <code>dropdown_values</code> already. The kind condition is one extra <code>AND</code>, and <code>create or replace view</code> keeps the anon grant.</li>
+</ul>
+
+<h2>Part A + B database: one migration via MCP</h2>
+<p>The file is <code>supabase/migrations/20261211100000_key_event_types_review.sql</code>, run as one transaction:</p>
+<ol>
+  <li>Add <code>dropdown_values.key_event_kind text CHECK (key_event_kind IN ('observation','management'))</code>, null by default.</li>
+  <li>Rename the 15 types to sentence case (brief A2), matched by category and old name.</li>
+  <li>Insert the 7 new observation types (A1).</li>
+  <li>Set <code>display_order</code> (A3) and <code>key_event_kind</code> (section 2) for every key event type.</li>
+  <li>Retire Turnover Observed: <code>is_active = false</code>, kind left null (A4).</li>
+  <li>Unshare the shared events of management types (A5), which affects 4 rows.</li>
+  <li>Replace <code>public_galway_key_events</code>: the same view plus <code>AND dv.key_event_kind = 'observation'</code>.</li>
+</ol>
+
+<h2>Part B app changes</h2>
+<p><strong><code>src/components/research/KeyEventsOverlay.tsx</code></strong> (used on a phone at the hive)</p>
+<ul>
+  <li>Load the types with their kind: the same query as the helper, plus <code>key_event_kind</code>. The shared helper stays unchanged for the other dropdowns.</li>
+  <li>Show the share row only when the chosen type is an observation (or no type is chosen yet). Save <code>is_shared</code> only for an observation type. Choosing a management type unticks the box.</li>
+  <li>For a management type, a one-line note replaces the checkbox: <em>"Management events, such as supers on or varroa treatment, stay private."</em> This is a small addition to the brief. Without it, the box would vanish with no explanation, and the design skill asks that every label tells the beekeeper what they need.</li>
+</ul>
+<pre>
+Event Type  [ Honey supers on      v ]
+Notes       [                        ]
+Management events, such as supers on or varroa treatment, stay private.
+[ Save ]
+</pre>
+<p><strong><code>src/components/settings/DropdownManagement.tsx</code></strong> (admin, mostly at a desk)</p>
+<ul>
+  <li>When the chosen category is <code>key_event_type</code>, the value form shows a required <code>SelectField</code> named "Kind", with the options "Observation (can be shared)" and "Management (private)".</li>
+  <li>The form fetches <code>key_event_kind</code>, fills it when editing, and saves it (null for other categories).</li>
+</ul>
+
+<h2>Todo</h2>
+<ul class="todo">
+  <li class="done">Write and apply the migration via MCP; save the file</li>
+  <li class="done">Run the verification queries (types, order, kinds, shared count, view row count, view definition)</li>
+  <li class="done">KeyEventsOverlay: load the kind, then conditionally show the share row or the note, and save only observation events as shared</li>
+  <li class="done">DropdownManagement: add the Kind choice for key event types</li>
+  <li class="done">Typecheck and lint (no build, no tests)</li>
+  <li class="done">Docs: <code>key-events.md</code>, <code>tcbc-wordpress-research-widget.md</code>, brief status</li>
+  <li>Owner: build, tests, and checks in the app (phone and desktop, light and dark), Settings and the embed</li>
+  <li class="done">Review section</li>
+</ul>
+
+<h2>Review</h2>
+<h3>Database (applied via MCP, <code>supabase/migrations/20261211100000_key_event_types_review.sql</code>)</h3>
+<ul>
+  <li>Added <code>dropdown_values.key_event_kind</code> with a check that it is <code>observation</code> or <code>management</code>. A guard stops the migration unless all 17 existing types match by name.</li>
+  <li>Verification: 24 key event types, all in the seasonal order (10&ndash;150 for the 16 observation types, 200&ndash;260 for the 7 management types), in sentence case and with their kind set. Turnover Observed is inactive at 900, with no kind.</li>
+  <li>Unshared the 4 management events: Honey supers on, Honey supers off, First virgin queen hatched (rearing batch) and First mated queen. 8 events stay shared.</li>
+  <li><code>public_galway_key_events</code> now includes <code>dv.key_event_kind = 'observation'</code> and returns 8 rows. Its grant is unchanged (anon SELECT only). The embed merges the two First swarm events, so it lists <strong>7</strong>, as the brief expects.</li>
+</ul>
+<h3>App</h3>
+<ul>
+  <li><code>KeyEventsOverlay.tsx</code>:
+    <ul>
+      <li>Loads the types with their kind, using the same query as <code>fetchDropdownValues</code> plus <code>key_event_kind</code>. The shared helper is unchanged.</li>
+      <li>The share row shows until a type is chosen, and after that only for observation types. Choosing a management type unticks the box, and the row is replaced by &ldquo;Management events, such as supers on or varroa treatment, stay private.&rdquo;</li>
+      <li>Save writes <code>is_shared: isShared &amp;&amp; canShare</code>.</li>
+    </ul>
+  </li>
+  <li><code>DropdownManagement.tsx</code>: for the <code>key_event_type</code> category, the value form has a required &ldquo;Kind&rdquo; select. It is filled when editing, and saved as null for other categories. The update and insert now send an explicit payload.</li>
+  <li><code>npm run typecheck</code> is clean. ESLint shows the 2 <code>set-state-in-effect</code> warnings, one in each file; both were there before (checked against <code>HEAD</code>).</li>
+</ul>
+<h3>Docs</h3>
+<ul>
+  <li><code>key-events.md</code> has the type table with order, kind and definitions, and a new section, &ldquo;Observation and management types&rdquo;.</li>
+  <li><code>tcbc-wordpress-research-widget.md</code> notes that the view now lets only observations through.</li>
+  <li>The brief&rsquo;s status is set to implemented.</li>
+</ul>
+<h3>Differs from the brief</h3>
+<ul>
+  <li><strong>Note instead of a silent hide:</strong> for a management type, a one-line private note replaces the checkbox rather than the row just disappearing (agreed at check-in).</li>
+  <li><strong>Kind is required:</strong> the Kind choice is required in the admin form. The database still allows null (unclassified, never shared) for rows added another way.</li>
+</ul>
+<h3>For the owner to check</h3>
+<ul>
+  <li>Build and tests.</li>
+  <li><strong>Research &rarr; GDD Data &rarr; Events &rarr; Add:</strong> the dropdown is in seasonal order. An observation type shows the share box; Honey supers on shows the note. Check on phone and desktop, light and dark.</li>
+  <li><strong>Settings &rarr; Dropdown Management:</strong> editing a key event type shows Kind; another category does not.</li>
+  <li><strong>The embed:</strong> it lists 7 events, with no supers or queen-rearing events.</li>
+</ul>
+</body>
+</html>

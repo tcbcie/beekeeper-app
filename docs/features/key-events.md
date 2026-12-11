@@ -11,19 +11,30 @@ Beekeepers can record key seasonal events (first frost, pollen collection start,
 
 ### New dropdown category: `key_event_type`
 
-Uses the existing `dropdown_categories` / `dropdown_values` mechanism. Seeded values:
+Uses the existing `dropdown_categories` / `dropdown_values` mechanism. Since 11/12/2026 each type also has a
+`key_event_kind` (see "Observation and management types" below). Current types, in dropdown (seasonal) order:
 
-- First Frost
-- First Pollen Collected
-- Honey Supers On
-- Honey Supers Off
-- Varroa Treatment Start
-- Varroa Treatment End
-- Queen Caging Start
-- Turnover Observed
-- First Swarm
-- Main Flow Start
-- Main Flow End
+| Order | Type | Kind | Record the date when… |
+|---|---|---|---|
+| 10 | First cleansing flight | Observation | most colonies fly in numbers for the first time after winter (seen at the entrance) |
+| 20 | First pollen collected | Observation | foragers are first seen bringing pollen in |
+| 30 | First brood | Observation | the first eggs or open brood are seen in spring |
+| 40 | First capped drone brood | Observation | the first capped drone cells are seen |
+| 50 | First drones seen | Observation | the first adult drones are seen flying or at the entrance |
+| 60 | First queen cups with eggs | Observation | an egg or larva is first seen in a queen cup (swarm preparation begins) |
+| 70 | First capped swarm cell | Observation | the first capped queen cell made for swarming is seen |
+| 80 | First swarm | Observation | the first swarm issues (own colonies or seen nearby) |
+| 90 / 95 | June gap start / June gap end | Observation | incoming nectar stops (no fresh nectar, weight flat or falling) / resumes |
+| 100 / 110 | Main flow start / Main flow end | Observation | the main summer flow (e.g. bramble, clover) clearly starts / stops adding weight |
+| 120 | First drone eviction | Observation | workers are first seen dragging drones out |
+| 130 | Ivy flow start | Observation | foragers first bring in ivy nectar or pollen |
+| 140 | Last brood seen | Observation | the last brood is seen before the broodless winter period |
+| 150 | First frost | Observation | the first air frost at the apiary |
+| 200–260 | Honey supers on, Honey supers off, Queen caging start, Varroa treatment start, Varroa treatment end, First virgin queen hatched (rearing batch), First mated queen | Management | — |
+
+Turnover Observed is retired (inactive): it was ambiguous and never used. Plant flowering is not a key event type; it
+is recorded as vegetation in GDD records. The definitions are not yet shown in the form (a later brief).
+Review and reasons: `key-event-types-review-plan.md`; migration `20261211100000_key_event_types_review.sql`.
 
 ### New table: `key_events`
 
@@ -44,8 +55,8 @@ RLS: users can only read/write their own records (`user_id = auth.uid()`).
 
 ## Sharing key events on the public research pages (07/12/2026)
 
-A beekeeper can share any key event, one at a time. The quick-add form under the chart has a checkbox under Notes,
-unticked by default, with the whole row as a 48 px tap area:
+A beekeeper can share an **observation** key event, one at a time. The quick-add form under the chart has a checkbox
+under Notes, unticked by default, with the whole row as a 48 px tap area:
 
 - **Share on public research pages**
 - The event type and date appear on HiveCraic's public pages for your region, such as on tcbc.ie. Your notes, name and apiary are never shown.
@@ -57,6 +68,20 @@ Shared events in County Galway reach the public through the anon-only view `publ
 (`event_type, year, event_date`: no notes, ids, apiary or place), which the research embed on tcbc.ie reads. See
 `tcbc-wordpress-research-widget.md` (Key events on the embed) and `embed-key-events-plan.md`. Unsharing or deleting an
 event removes it from the view at once. The privacy policy (Data Sharing → Key Events) says the same.
+
+### Observation and management types (11/12/2026)
+
+Shared events are set against the warmth built up by their date, so only events whose timing the season sets are
+shared. `dropdown_values.key_event_kind` is `observation` (season-driven, can be shared) or `management` (the
+beekeeper's decision, always private); null means not classified and is never shared.
+
+- **Database:** the view requires `key_event_kind = 'observation'`, so the rule holds even if `is_shared` is true.
+  When the column was added, the 4 shared management events were unshared.
+- **Form (`KeyEventsOverlay`):** the share row shows until a type is chosen, then only for observation types. Choosing
+  a management type unticks the box, and the row is replaced by "Management events, such as supers on or varroa
+  treatment, stay private." Save writes `is_shared` only for an observation type.
+- **Settings → Dropdown Management:** an admin adding or editing a key event type must choose its Kind:
+  "Observation (can be shared)" or "Management (private)". Other categories save `key_event_kind` as null.
 
 ## UI — Entry Point 1: Chart Overlay (Quick-Add)
 

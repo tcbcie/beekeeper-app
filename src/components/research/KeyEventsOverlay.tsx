@@ -1,7 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback, useMemo, useId } from 'react'
 import { supabase } from '@/lib/supabase'
-import { fetchDropdownValues } from '@/lib/dropdown-values'
 import { CalendarDays, Plus, Pencil, Trash2, Loader2, X } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
@@ -26,6 +25,8 @@ export interface KeyEvent {
 interface EventTypeOption {
   id: string
   value: string
+  /** Only observation types can be shared publicly; management and unclassified types stay private */
+  key_event_kind: 'observation' | 'management' | null
 }
 
 interface KeyEventsOverlayProps {
@@ -64,20 +65,28 @@ export function useKeyEvents({
   const [eventTypeId, setEventTypeId] = useState('')
   const [notes, setNotes] = useState('')
   const [isShared, setIsShared] = useState(false)
+  // Shown until a type is chosen; then only observation types can be shared
+  const selectedKind = eventTypes.find(t => t.id === eventTypeId)?.key_event_kind
+  const canShare = !eventTypeId || selectedKind === 'observation'
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
 
   // Fetch event types from dropdown_values
   useEffect(() => {
     const fetchTypes = async () => {
-      const { data: values, error } = await fetchDropdownValues('key_event_type')
+      const { data: values, error } = await supabase
+        .from('dropdown_values')
+        .select('id, value, key_event_kind, dropdown_categories!inner(category_key)')
+        .eq('dropdown_categories.category_key', 'key_event_type')
+        .eq('is_active', true)
+        .order('display_order')
 
       if (error) {
         console.error('Failed to fetch key event types:', error.message)
         return
       }
 
-      setEventTypes(values)
+      setEventTypes((values || []).map(({ id, value, key_event_kind }) => ({ id, value, key_event_kind })))
     }
     fetchTypes()
   }, [])
@@ -167,7 +176,7 @@ export function useKeyEvents({
             event_date: eventDate,
             year,
             notes: notes.trim() || null,
-            is_shared: isShared,
+            is_shared: isShared && canShare,
           })
           .eq('id', editingId)
           .select('id')
@@ -196,7 +205,7 @@ export function useKeyEvents({
             event_date: eventDate,
             year,
             notes: notes.trim() || null,
-            is_shared: isShared,
+            is_shared: isShared && canShare,
           })
 
         if (error) {
@@ -302,7 +311,11 @@ export function useKeyEvents({
               <select
                 id={`${fieldId}-type`}
                 value={eventTypeId}
-                onChange={(e) => setEventTypeId(e.target.value)}
+                onChange={(e) => {
+                  setEventTypeId(e.target.value)
+                  // A management type is never shared: untick so the choice is not carried over
+                  if (eventTypes.find(t => t.id === e.target.value)?.key_event_kind !== 'observation') setIsShared(false)
+                }}
                 className="max-w-full min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               >
                 <option value="">Select...</option>
@@ -322,22 +335,28 @@ export function useKeyEvents({
                 className="max-w-full min-h-12 px-2 py-1.5 text-base border border-border rounded-lg bg-surface dark:bg-surface-elevated text-foreground"
               />
             </div>
-            {/* Opt-in, per event: the whole row is the tap area (48px) */}
-            <label htmlFor={shareId} className="basis-full flex items-start gap-3 min-h-12 py-2 cursor-pointer">
-              <CheckboxInput
-                id={shareId}
-                checked={isShared}
-                onChange={(e) => setIsShared(e.target.checked)}
-                aria-describedby={`${shareId}-help`}
-                className="mt-0.5 shrink-0"
-              />
-              <span>
-                <span className="block text-base font-medium text-foreground">Share on public research pages</span>
-                <span id={`${shareId}-help`} className="block text-sm text-text-secondary">
-                  The event type and date appear on HiveCraic&apos;s public pages for your region, such as on tcbc.ie. Your notes, name and apiary are never shown.
+            {/* Opt-in, per event, observation types only: the whole row is the tap area (48px) */}
+            {canShare ? (
+              <label htmlFor={shareId} className="basis-full flex items-start gap-3 min-h-12 py-2 cursor-pointer">
+                <CheckboxInput
+                  id={shareId}
+                  checked={isShared}
+                  onChange={(e) => setIsShared(e.target.checked)}
+                  aria-describedby={`${shareId}-help`}
+                  className="mt-0.5 shrink-0"
+                />
+                <span>
+                  <span className="block text-base font-medium text-foreground">Share on public research pages</span>
+                  <span id={`${shareId}-help`} className="block text-sm text-text-secondary">
+                    The event type and date appear on HiveCraic&apos;s public pages for your region, such as on tcbc.ie. Your notes, name and apiary are never shown.
+                  </span>
                 </span>
-              </span>
-            </label>
+              </label>
+            ) : (
+              <p className="basis-full text-sm text-text-secondary">
+                Management events, such as supers on or varroa treatment, stay private.
+              </p>
+            )}
             <Button
               onClick={handleSave}
               disabled={!eventDate || !eventTypeId || saving}

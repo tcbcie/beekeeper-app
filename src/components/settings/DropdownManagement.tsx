@@ -29,6 +29,8 @@ interface DropdownValue {
   value: string
   display_order: number
   is_active: boolean
+  /** Key event types only: observation (can be shared publicly) or management (always private) */
+  key_event_kind: 'observation' | 'management' | null
   created_at?: string
 }
 
@@ -48,10 +50,18 @@ export default function DropdownManagement() {
     category_key: '',
     description: '',
   })
-  const [valueFormData, setValueFormData] = useState({
+  const [valueFormData, setValueFormData] = useState<{
+    value: string
+    display_order: number
+    key_event_kind: '' | 'observation' | 'management'
+  }>({
     value: '',
     display_order: 0,
+    key_event_kind: '',
   })
+  // The Kind choice applies to key event types only
+  const isKeyEventCategory =
+    categories.find(c => c.id === editingValue.categoryId)?.category_key === 'key_event_type'
 
   const fetchCategories = async () => {
     const { data, error } = await supabase
@@ -64,6 +74,7 @@ export default function DropdownManagement() {
           value,
           display_order,
           is_active,
+          key_event_kind,
           created_at
         )
       `)
@@ -112,11 +123,17 @@ export default function DropdownManagement() {
   const handleValueSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    const payload = {
+      value: valueFormData.value,
+      display_order: valueFormData.display_order,
+      key_event_kind: isKeyEventCategory ? valueFormData.key_event_kind || null : null,
+    }
+
     try {
       if (editingValue.value) {
         const { error } = await supabase
           .from('dropdown_values')
-          .update(valueFormData)
+          .update(payload)
           .eq('id', editingValue.value.id)
 
         if (error) throw error
@@ -124,7 +141,7 @@ export default function DropdownManagement() {
         const { error } = await supabase
           .from('dropdown_values')
           .insert([{
-            ...valueFormData,
+            ...payload,
             category_id: editingValue.categoryId,
             is_active: true,
           }])
@@ -166,6 +183,7 @@ export default function DropdownManagement() {
     setValueFormData({
       value: value.value,
       display_order: value.display_order,
+      key_event_kind: value.key_event_kind ?? '',
     })
   }
 
@@ -204,6 +222,7 @@ export default function DropdownManagement() {
     setValueFormData({
       value: '',
       display_order: 0,
+      key_event_kind: '',
     })
   }
 
@@ -216,7 +235,7 @@ export default function DropdownManagement() {
             <Button
               onClick={() => {
                 setEditingValue({ categoryId: '__new__', value: null })
-                setValueFormData({ value: '', display_order: 0 })
+                setValueFormData({ value: '', display_order: 0, key_event_kind: '' })
               }}
               tone="success"
             >
@@ -374,6 +393,23 @@ export default function DropdownManagement() {
                   placeholder="0"
                 />
               </div>
+              {isKeyEventCategory && (
+                <div>
+                  <FieldLabel required>
+                    Kind
+                  </FieldLabel>
+                  <SelectField
+                    value={valueFormData.key_event_kind}
+                    onChange={(e) => setValueFormData({ ...valueFormData, key_event_kind: e.target.value as '' | 'observation' | 'management' })}
+                    className="text-base"
+                    required
+                  >
+                    <option value="">Select kind</option>
+                    <option value="observation">Observation (can be shared)</option>
+                    <option value="management">Management (private)</option>
+                  </SelectField>
+                </div>
+              )}
             </div>
             <div className="flex gap-2">
               <Button
@@ -388,7 +424,7 @@ export default function DropdownManagement() {
                 type="button"
                 onClick={() => {
                   setEditingValue({ categoryId: '', value: null })
-                  setValueFormData({ value: '', display_order: 0 })
+                  setValueFormData({ value: '', display_order: 0, key_event_kind: '' })
                 }}
                 tone="neutral"
                 size="sm"
